@@ -100,3 +100,7 @@ Builds and tests the CLI, compiles benchmark programs and checks archived result
 ## Reference
 
 [Linux dm-cache documentation](https://docs.kernel.org/admin-guide/device-mapper/cache.html)
+
+## License
+
+[MIT](LICENSE)
