@@ -22,7 +22,7 @@ kernel = pathlib.Path('/usr/lib/modules') / os.uname().release / 'vmlinuz'
 busybox = pathlib.Path('/usr/lib/initcpio/busybox')
 if not kernel.is_file() or not busybox.is_file():
     sys.exit('Matching Arch kernel image or initcpio BusyBox is missing.')
-base = pathlib.Path(tempfile.mkdtemp(prefix='maho-tier-lab-', dir=pathlib.Path.home()))
+base = pathlib.Path(tempfile.mkdtemp(prefix='stratum-lab-', dir=pathlib.Path.home()))
 print(f'LAB_DIR={base}', flush=True)
 root = base / 'root'
 for name in ['bin', 'sbin', 'usr/bin', 'dev', 'proc', 'sys', 'run', 'tmp', 'modules', 'etc']:
@@ -125,7 +125,7 @@ int main(int argc, char **argv) {
     close(fd); free(buf); return 0;
 }
 '''
-code = pathlib.Path(__file__).with_name('maho-tier-pressure.c').read_text()
+code = pathlib.Path(__file__).with_name('stratum-pressure.c').read_text()
 (base / 'bench.c').write_text(code)
 subprocess.run(['gcc', '-O2', '-Wall', '-Wextra', '-Werror', '-pthread', str(base / 'bench.c'), '-o', str(base / 'bench')], check=True)
 binary(base / 'bench', '/usr/bin/bench')

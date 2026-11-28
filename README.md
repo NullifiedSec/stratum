@@ -2,7 +2,7 @@
 
 Experimental file-backed hybrid storage for Linux.
 
-Stratum investigates using a small fast storage tier to accelerate a larger slow storage tier through Linux device-mapper caching. It is independent of MahoOS and does not implement a custom kernel cache.
+Stratum investigates using a small fast storage tier to accelerate a larger slow storage tier through Linux device-mapper caching. It uses existing Linux kernel caching rather than implementing a custom kernel cache.
 
 **Status: research prototype. Not ready for installation on real data.** There is no native deployment CLI yet.
 
@@ -33,16 +33,16 @@ See [results](results/) for guest logs. These are single-run synthetic results, 
 
 ## Reproducing the experiments
 
-The original harnesses are retained in [experiments](experiments/), including their historical filenames. Review source before execution. They depend on the running Arch-family kernel image and modules, initcpio BusyBox, QEMU/KVM, Python 3, GCC, cpio, zstd, kmod, device-mapper and (for the filesystem experiment) ext4/Btrfs utilities. Each run creates a new private lab directory under the user's home directory. Do not run as root.
+The original harnesses are retained in [experiments](experiments/). Review source before execution. They depend on the running Arch-family kernel image and modules, initcpio BusyBox, QEMU/KVM, Python 3, GCC, cpio, zstd, kmod, device-mapper and (for the filesystem experiment) ext4/Btrfs utilities. Each run creates a new private lab directory under the user's home directory. Do not run as root.
 
 From the repository root:
 
 ```sh
-python3 experiments/maho-tier-lab.py
-python3 experiments/maho-tier-pressure.py
-python3 experiments/maho-tier-adaptive.py
-python3 experiments/maho-tier-aging.py
-python3 experiments/maho-tier-filesystem.py
+python3 experiments/stratum-lab.py
+python3 experiments/stratum-pressure.py
+python3 experiments/stratum-adaptive.py
+python3 experiments/stratum-aging.py
+python3 experiments/stratum-filesystem.py
 ```
 
 The harnesses are research code, not a general-purpose installer. They have been run on a single Arch-family host (kernel 7.2.5-1-cachyos). Compatibility with other distributions is not established.

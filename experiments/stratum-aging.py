@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Guest-only migration and aging tests."""
 import pathlib
-src=pathlib.Path(__file__).with_name('maho-tier-adaptive.py')
+src=pathlib.Path(__file__).with_name('stratum-adaptive.py')
 prefix=src.read_text().split("vm('adaptive',bench_script",1)[0]
 prefix=prefix.replace("'--foreground','150'","'--foreground','220'")
 exec(compile(prefix,str(src),'exec'))

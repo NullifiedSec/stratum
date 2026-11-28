@@ -22,7 +22,7 @@ kernel = pathlib.Path('/usr/lib/modules') / os.uname().release / 'vmlinuz'
 busybox = pathlib.Path('/usr/lib/initcpio/busybox')
 if not kernel.is_file() or not busybox.is_file():
     sys.exit('Matching Arch kernel image or initcpio BusyBox is missing.')
-base = pathlib.Path(tempfile.mkdtemp(prefix='maho-tier-lab-', dir=pathlib.Path.home()))
+base = pathlib.Path(tempfile.mkdtemp(prefix='stratum-lab-', dir=pathlib.Path.home()))
 print(f'LAB_DIR={base}', flush=True)
 root = base / 'root'
 for name in ['bin', 'sbin', 'usr/bin', 'dev', 'proc', 'sys', 'run', 'tmp', 'modules', 'etc']:
