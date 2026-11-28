@@ -1,0 +1,62 @@
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+BINARY = str(Path(sys.argv.pop(1)).resolve())
+
+
+class CliTest(unittest.TestCase):
+    def run_cli(self, *args, env=None):
+        return subprocess.run([BINARY, *args], capture_output=True, text=True, env=env, timeout=10)
+
+    def test_help(self):
+        for args in [(), ("--help",)]:
+            result = self.run_cli(*args)
+            self.assertEqual(result.returncode, 0)
+            self.assertIn("stratum plan", result.stdout)
+
+    def test_bad_arguments(self):
+        for args in [("create",), ("plan",), ("--unknown",)]:
+            self.assertEqual(self.run_cli(*args).returncode, 2)
+
+    def test_invalid_sizes(self):
+        for size in ["0G", "-1G", "1.5G", "1T", "1", "18446744073709551616G", "17179869184G", "17179869183G"]:
+            with self.subTest(size=size):
+                result = self.run_cli("plan", ".", ".", size, "1M")
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+
+    def test_cache_bounds(self):
+        for origin, cache in [("1G", "1G"), ("1G", "2G"), ("100G", "33G")]:
+            result = self.run_cli("plan", ".", ".", origin, cache)
+            self.assertEqual(result.returncode, 2)
+
+    def test_missing_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(self.run_cli("plan", tmp, tmp + "/missing", "2G", "1G").returncode, 2)
+
+    def test_read_only_plan(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "origin").mkdir()
+            (root / "cache").mkdir()
+            (root / "alias").symlink_to(root / "cache", target_is_directory=True)
+            before = sorted(str(p.relative_to(root)) for p in root.rglob("*"))
+            result = self.run_cli("plan", str(root / "origin"), str(root / "alias"), "2GiB", "64MiB")
+            self.assertIn(result.returncode, (0, 1), result.stderr)
+            self.assertIn("Both paths share a filesystem", result.stdout)
+            self.assertIn("No files or storage mappings were created", result.stdout)
+            self.assertEqual(before, sorted(str(p.relative_to(root)) for p in root.rglob("*")))
+
+    def test_missing_tools_and_space(self):
+        result = self.run_cli("plan", ".", ".", "17179869180G", "1G",
+                              env={**os.environ, "PATH": ""})
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("Missing executable: dmsetup", result.stdout)
+        self.assertIn("Insufficient combined free space", result.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

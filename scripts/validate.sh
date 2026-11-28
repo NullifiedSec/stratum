@@ -2,6 +2,10 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
+cmake -S . -B build/cli -DCMAKE_BUILD_TYPE=Release
+cmake --build build/cli --parallel
+ctest --test-dir build/cli --output-on-failure
+
 python3 -W error::SyntaxWarning -m py_compile experiments/*.py
 mkdir -p build
 for source in experiments/*.c; do

@@ -5,7 +5,23 @@ Experimental hybrid storage for Linux using dm-cache.
 The idea is to use a small amount of SSD space to accelerate a much larger HDD volume without repartitioning either drive. Stratum uses the existing Linux device mapper to cache frequently accessed blocks across file-backed storage devices.
 
 > [!WARNING]
-> Stratum is currently a research prototype, not a finished storage utility. The experiments run inside isolated QEMU guests. Native deployment has not been tested. Do not use it with important data.
+> Stratum is currently a research prototype. The native CLI only plans storage layouts. It cannot create or activate a volume. Do not use the experiments with important data.
+
+## CLI
+
+Build with a C++20 compiler, CMake and Python 3:
+
+```sh
+cmake -S . -B build/cli -DCMAKE_BUILD_TYPE=Release
+cmake --build build/cli
+./build/cli/stratum plan /mnt/media ~/cache 200G 20G
+```
+
+The two directories must already exist. The sizes are the origin and cache capacities. M and G represent MiB and GiB.
+
+The plan checks available space, backing filesystem types, directory access, required tools and detected kernel support. It includes a 128 MiB metadata allowance, a 1 GiB reserve per filesystem and a provisional 32 GiB cache limit. These are prototype planning constraints, not validated deployment limits.
+
+Planning does not allocate files, load modules, or create storage mappings. Different filesystems alone do not prove that the paths are on different physical devices.
 
 ## How it works
 
@@ -65,7 +81,7 @@ python3 experiments/file_backed_filesystem.py
 ./scripts/validate.sh
 ```
 
-This checks Python syntax, compiles the C benchmarks and verifies the archived experiment results. It does not run the VM experiments. The GitHub Actions workflow runs the same checks and is manually triggered.
+This builds and tests the C++ CLI, checks Python syntax, compiles the C benchmarks and verifies the archived experiment results. It does not run the VM experiments. The GitHub Actions workflow runs the same checks and is manually triggered.
 
 ## Reference
 
