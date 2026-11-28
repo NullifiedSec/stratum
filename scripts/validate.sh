@@ -81,4 +81,7 @@ grep -q '^RESULT verify /dev/vda .*verified=yes$' results/physical-pressure.log
 for marker in LAB_SUCCESS NATIVE_GATE_OK USER_ACCESS_OK CLOSED_ACCESS_OK NATIVE_REOPEN_OK; do
     grep -qx "$marker" results/native-permissions.log
 done
+grep -qx NATIVE_REBOOT_OK results/native-pilot.log
+grep -qx 'REBOOT_SQLITE_OK 10000' results/native-pilot.log
+test "$(awk '/^PAYLOAD_SHA256 / {print $2}' results/native-pilot.log)" = "$(awk '/^REBOOT_SHA256 / {print $2}' results/native-pilot.log)"
 echo "Local validation passed."

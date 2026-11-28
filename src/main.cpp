@@ -1,5 +1,6 @@
 #include "provision.hpp"
 #include "volume_commands.hpp"
+#include "terminal.hpp"
 #include <algorithm>
 #include <charconv>
 #include <cstdint>
@@ -128,7 +129,8 @@ void print_bytes(Bytes n) {
 }
 
 void show(const char* name, const Location& location, Bytes required) {
-    std::cout << name << ": " << location.path.string() << " (" << location.type << ")\n"
+    std::cout << terminal::paint(name, terminal::Tone::heading) << ": "
+              << location.path.string() << " (" << location.type << ")\n"
               << "  Available: ";
     print_bytes(location.available);
     std::cout << "\n  Required with reserve: ";
@@ -153,16 +155,21 @@ int plan(char** argv, bool create = false, bool prepare_only = false, VolumeOwne
     const auto origin = inspect(argv[2]);
     const auto cache = inspect(argv[3]);
     bool ready = true;
-    std::cout << (create ? "Stratum volume preparation\n\n" : "Stratum storage plan (read only)\n\n");
+    std::cout << terminal::paint(create ? "Stratum volume preparation" : "Stratum storage plan (read only)",
+                                 terminal::Tone::heading) << "\n\n";
     show("Origin", origin, origin_required);
     show("Cache", cache, cache_required);
     std::cout << "\nMetadata allowance: 128 MiB\nCache block: " << block / 1024
               << " KiB\nMode: writethrough / SMQ\n\n";
-    auto fail = [&](std::string_view message) { std::cout << "Blocked: " << message << '\n'; ready = false; };
+    auto fail = [&](std::string_view message) {
+        std::cout << terminal::paint("Blocked:", terminal::Tone::error) << ' ' << message << '\n';
+        ready = false;
+    };
     if (!origin.writable || !cache.writable) fail("Both directories must be writable by the current user");
     if (origin.type == "unsupported" || cache.type == "unsupported") fail("Backing filesystem must be ext-family or Btrfs");
     if (same_filesystem(origin, cache)) {
-        std::cout << "Warning: Both paths share a filesystem. No separate fast tier is demonstrated.\n";
+        std::cout << terminal::paint("Warning:", terminal::Tone::warning)
+                  << " Both paths share a filesystem. No separate fast tier is demonstrated.\n";
         const auto combined = add(add(origin_size, cache_size), add(metadata, reserve));
         std::cout << "Combined requirement with shared reserve: ";
         print_bytes(combined);
@@ -177,7 +184,8 @@ int plan(char** argv, bool create = false, bool prepare_only = false, VolumeOwne
     if (cache.type == "btrfs" && !executable("chattr")) fail("Missing executable: chattr");
     for (const char* module : {"dm_cache", "dm_cache_smq", "loop"})
         if (!module_known(module)) fail(std::string("Kernel support not detected: ") + module);
-    std::cout << (ready ? "\nPreliminary checks passed.\n" : "\nPlan blocked.\n");
+    std::cout << '\n' << terminal::paint(ready ? "Preliminary checks passed." : "Plan blocked.",
+                           ready ? terminal::Tone::success : terminal::Tone::error) << '\n';
     if (create && ready) {
         if (!in_test_guest()) {
             for (const char* module : {"dm_cache", "dm_cache_smq", "loop"})
@@ -210,15 +218,16 @@ VolumeOwner parse_owner(std::string_view value) {
 }
 
 void help() {
-    std::cout << "Stratum - experimental hybrid storage for Linux\n\n"
-              << "Usage:\n"
+    std::cout << terminal::paint("Stratum", terminal::Tone::heading)
+              << " - experimental hybrid storage for Linux\n\n"
+              << terminal::paint("Usage:", terminal::Tone::label) << '\n'
               << "  stratum plan   <origin-dir> <cache-dir> <origin-size> <cache-size>\n"
               << "  stratum create <origin-dir> <cache-dir> <origin-size> <cache-size> [--owner UID:GID]\n"
               << "  stratum open   <volume-dir>\n"
               << "  stratum status <volume-dir>\n"
               << "  stratum close  <volume-dir>\n"
               << "  stratum --help\n\n"
-              << "Example:\n"
+              << terminal::paint("Example:", terminal::Tone::label) << '\n'
               << "  stratum plan /mnt/media ~/cache 200G 20G\n\n"
               << "Sizes use binary M (MiB) or G (GiB).\n"
               << "Plan checks capacity without writing.\n"
@@ -247,7 +256,8 @@ int main(int argc, char** argv) {
         std::cerr << "Invalid command or arguments.\n";
         return 2;
     } catch (const std::exception& error) {
-        std::cerr << "Error: " << error.what() << '\n';
+        std::cerr << terminal::paint("Error:", terminal::Tone::error, STDERR_FILENO)
+                  << ' ' << error.what() << '\n';
         return 2;
     }
 }

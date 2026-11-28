@@ -1,4 +1,6 @@
 import os
+import errno
+import pty
 from pathlib import Path
 import subprocess
 import sys
@@ -17,6 +19,37 @@ class CliTest(unittest.TestCase):
             result = self.run_cli(*args)
             self.assertEqual(result.returncode, 0)
             self.assertIn("stratum plan", result.stdout)
+
+    def test_terminal_colors(self):
+        env = {**os.environ, "TERM": "xterm-256color"}
+        env.pop("NO_COLOR", None)
+        def terminal_help(settings):
+            master, slave = pty.openpty()
+            try:
+                proc = subprocess.Popen([BINARY, "--help"], stdout=slave, stderr=slave, env=settings)
+                os.close(slave)
+                slave = -1
+                chunks = []
+                while True:
+                    try:
+                        chunk = os.read(master, 4096)
+                    except OSError as error:
+                        if error.errno != errno.EIO:
+                            raise
+                        break
+                    if not chunk:
+                        break
+                    chunks.append(chunk)
+                self.assertEqual(proc.wait(timeout=10), 0)
+                return b"".join(chunks)
+            finally:
+                os.close(master)
+                if slave != -1:
+                    os.close(slave)
+        self.assertIn(b"\x1b[1;36m", terminal_help(env))
+        self.assertNotIn(b"\x1b[", terminal_help({**env, "NO_COLOR": "1"}))
+        self.assertNotIn(b"\x1b[", terminal_help({**env, "TERM": "dumb"}))
+        self.assertNotIn("\x1b[", self.run_cli("--help", env=env).stdout)
 
     def test_bad_arguments(self):
         for args in [("create",), ("plan",), ("--unknown",)]:

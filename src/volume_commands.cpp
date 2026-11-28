@@ -1,5 +1,6 @@
 #include "volume_commands.hpp"
 #include "storage_session.hpp"
+#include "terminal.hpp"
 
 #include <algorithm>
 #include <array>
@@ -293,9 +294,36 @@ int volume_command(std::string_view command, const char* directory, VolumeOwner 
     const fs::path current = state == "Closed" ? fs::path{} : fs::path(state.substr(6));
     if (command == "status") {
         const bool mounted = mounted_at(target, current);
-        std::cout << (current.empty() ? "Closed" : query(false, true))
-                  << "\nFilesystem: " << (!formatted ? "uninitialized" : mounted ? "mounted" : "not mounted")
-                  << "\nData: " << target.string() << '\n';
+        const auto report = current.empty() ? "Closed" : query(false, true);
+        if (!terminal::enabled()) {
+            std::cout << report << "\nFilesystem: "
+                      << (!formatted ? "uninitialized" : mounted ? "mounted" : "not mounted")
+                      << "\nData: " << target.string() << '\n';
+        } else {
+            std::cout << terminal::paint("Stratum volume", terminal::Tone::heading) << "\n\n";
+            std::istringstream lines(report);
+            std::string line;
+            while (std::getline(lines, line)) {
+                const auto split = line.find(':');
+                if (split == std::string::npos) {
+                    std::cout << terminal::paint(line, terminal::Tone::warning) << '\n';
+                    continue;
+                }
+                const auto label = line.substr(0, split + 1);
+                const auto value = line.substr(split + 1);
+                if (label == "Cache blocks:") std::cout << '\n';
+                std::cout << terminal::paint(label, terminal::Tone::label);
+                if (label == "Dirty blocks:" || label == "Cache health:") {
+                    const bool good = value == " 0" || value == " rw (no needs_check flag)";
+                    std::cout << terminal::paint(value, good ? terminal::Tone::success : terminal::Tone::warning);
+                } else std::cout << value;
+                std::cout << '\n';
+            }
+            std::cout << '\n' << terminal::paint("Filesystem:", terminal::Tone::label) << ' '
+                      << terminal::paint(!formatted ? "uninitialized" : mounted ? "mounted" : "not mounted",
+                                         mounted && formatted ? terminal::Tone::success : terminal::Tone::warning)
+                      << "\n" << terminal::paint("Data:", terminal::Tone::label) << ' ' << target.string() << '\n';
+        }
         return 0;
     }
     if (command == "close") {
@@ -324,6 +352,6 @@ int volume_command(std::string_view command, const char* directory, VolumeOwner 
             session.persist();
         }
     }
-    std::cout << "Open: " << target.string() << '\n';
+    std::cout << terminal::paint("Open:", terminal::Tone::success) << ' ' << target.string() << '\n';
     return 0;
 }
