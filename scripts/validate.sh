@@ -78,4 +78,7 @@ grep -qx ORIGIN_WRITE_OK results/physical-pressure.log
 test "$(grep -c '^RESULT .*verified=yes$' results/physical-pressure.log)" -eq 26
 grep -q '^RESULT verify /dev/mapper/hybrid .*verified=yes$' results/physical-pressure.log
 grep -q '^RESULT verify /dev/vda .*verified=yes$' results/physical-pressure.log
+for marker in LAB_SUCCESS NATIVE_GATE_OK USER_ACCESS_OK CLOSED_ACCESS_OK NATIVE_REOPEN_OK; do
+    grep -qx "$marker" results/native-permissions.log
+done
 echo "Local validation passed."

@@ -84,10 +84,11 @@ std::uint64_t size_value(const std::string& input) {
     return n;
 }
 
-void check_directory(const fs::path& path) {
+void check_directory(const fs::path& path, bool traversable = false) {
     verify_privileged_directory(path);
     struct stat st {};
-    if (lstat(path.c_str(), &st) || (st.st_mode & 077))
+    if (lstat(path.c_str(), &st) ||
+        ((st.st_mode & 0777) != 0700 && !(traversable && (st.st_mode & 0777) == 0711)))
         throw std::runtime_error("Expected a private, root-owned volume directory");
 }
 
@@ -169,9 +170,11 @@ void verify_filesystem(const fs::path& device, const std::string& id, bool flush
     if (flush && fsync(fd.get())) fail("Flush formatted filesystem");
 }
 
-void format_new(const fs::path& device, const std::string& id) {
+void format_new(const fs::path& device, const std::string& id, VolumeOwner owner) {
     // No force flag, no PATH lookup, no shell and no inherited environment.
     const auto uuid = filesystem_uuid(id);
+    const std::string options = "nodiscard,lazy_itable_init=0,lazy_journal_init=0,root_perms=0700,root_owner=" +
+        std::to_string(owner.uid) + ":" + std::to_string(owner.gid);
     struct stat st {};
     if (lstat("/usr/bin/mkfs.ext4", &st) || !S_ISREG(st.st_mode) || st.st_uid != 0 || (st.st_mode & 022))
         throw std::runtime_error("Trusted /usr/bin/mkfs.ext4 is unavailable");
@@ -180,9 +183,8 @@ void format_new(const fs::path& device, const std::string& id) {
     if (pid == 0) {
         char tool[] = "/usr/bin/mkfs.ext4";
         char quiet[] = "-q", opt[] = "-U", extended[] = "-E";
-        char no_lazy[] = "nodiscard,lazy_itable_init=0,lazy_journal_init=0";
         char* args[] = {tool, quiet, opt, const_cast<char*>(uuid.c_str()), extended,
-                        no_lazy, const_cast<char*>(device.c_str()), nullptr};
+                        const_cast<char*>(options.c_str()), const_cast<char*>(device.c_str()), nullptr};
         char lang[] = "LC_ALL=C";
         char* env[] = {lang, nullptr};
         execve(tool, args, env);
@@ -204,12 +206,25 @@ void attach(const fs::path& device, const fs::path& target, const std::string& i
 }
 }
 
-void require_guest() {
+bool in_test_guest() {
     std::ifstream input("/proc/cmdline");
     std::string token;
-    if (getuid() == 0 && geteuid() == 0)
-        while (input >> token) if (token == "stratum.lifecycle_test=1") return;
+    while (input >> token) if (token == "stratum.lifecycle_test=1") return true;
+    return false;
+}
+
+void require_lifecycle() {
+    if (getuid() == 0 && geteuid() == 0) {
+        if (in_test_guest()) return;
+#ifdef STRATUM_NATIVE_PILOT
+        return;
+#endif
+    }
+#ifdef STRATUM_NATIVE_PILOT
+    throw std::runtime_error("Native pilot lifecycle requires a real root administrator, not a setuid executable");
+#else
     throw std::runtime_error("Volume lifecycle is currently available only in the isolated test guest");
+#endif
 }
 
 void verify_privileged_directory(const fs::path& directory) {
@@ -227,11 +242,11 @@ void verify_privileged_directory(const fs::path& directory) {
         throw std::runtime_error("Invalid directory path");
 }
 
-int volume_command(std::string_view command, const char* directory) {
-    require_guest();
+int volume_command(std::string_view command, const char* directory, VolumeOwner owner) {
+    require_lifecycle();
     const auto dir = fs::absolute(directory).lexically_normal();
     if (dir.filename() != "stratum-origin") throw std::runtime_error("Expected a stratum-origin directory");
-    check_directory(dir);
+    check_directory(dir, true);
     LockedFile lock(dir / "volume.conf");
     std::istringstream stream(lock.read_all());
     std::map<std::string, std::string> values;
@@ -245,6 +260,7 @@ int volume_command(std::string_view command, const char* directory) {
     if (values.size() != 7 || (values.at("version") != "2" && values.at("version") != "3") ||
         values.at("state") != "prepared") throw std::runtime_error("Unsupported volume configuration");
     const bool full = values.at("version") == "3";
+    if (!full && !in_test_guest()) throw std::runtime_error("Raw test volumes are not supported by native lifecycle");
     const auto& id = values.at("id");
     if (id.size() != 32 || id.find_first_not_of("0123456789abcdef") != std::string::npos)
         throw std::runtime_error("Invalid volume identity");
@@ -293,7 +309,7 @@ int volume_command(std::string_view command, const char* directory) {
         verify_mountpoint(target);
         stratum::StorageSession session(origin, cache, meta, id);
         const auto device = session.device();
-        format_new(device, id);
+        format_new(device, id, owner);
         lock.record_format(id);
         attach(device, target, id);
         session.persist();

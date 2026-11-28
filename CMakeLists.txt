@@ -9,6 +9,10 @@ add_executable(stratum src/main.cpp src/provision.cpp src/storage_session.cpp sr
 target_compile_features(stratum PRIVATE cxx_std_20)
 set_target_properties(stratum PROPERTIES CXX_EXTENSIONS OFF)
 target_compile_options(stratum PRIVATE -Wall -Wextra -Wpedantic -Werror)
+option(STRATUM_ENABLE_NATIVE_PILOT "Enable root-operated experimental native lifecycle" OFF)
+if(STRATUM_ENABLE_NATIVE_PILOT)
+    target_compile_definitions(stratum PRIVATE STRATUM_NATIVE_PILOT=1)
+endif()
 
 include(CTest)
 if(BUILD_TESTING)

@@ -1,7 +1,14 @@
 #pragma once
 #include <string_view>
 #include <filesystem>
+#include <sys/types.h>
 
-int volume_command(std::string_view command, const char* directory);
-void require_guest();
+struct VolumeOwner {
+    uid_t uid = 0;
+    gid_t gid = 0;
+};
+
+int volume_command(std::string_view command, const char* directory, VolumeOwner owner = {});
+bool in_test_guest();
+void require_lifecycle();
 void verify_privileged_directory(const std::filesystem::path& directory);

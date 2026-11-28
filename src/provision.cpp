@@ -154,6 +154,8 @@ public:
     void data_directory() {
         if (mkdirat(fd_.get(), "data", 0700)) fail("Create data directory");
         data_ = true;
+        // Users may traverse to the mounted data, not list or modify backing files.
+        if (fchmod(fd_.get(), 0711)) fail("Set volume traversal permissions");
     }
     void manifest(const std::string& data) {
         int raw = openat(fd_.get(), "volume.conf", O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600);

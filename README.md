@@ -5,7 +5,7 @@ Experimental hybrid storage for Linux using dm-cache.
 The idea is to use a small amount of SSD space to accelerate a much larger HDD volume without repartitioning either drive. Stratum uses the existing Linux device mapper to cache frequently accessed blocks across file-backed storage devices.
 
 > [!WARNING]
-> Stratum is currently a research prototype. Only read-only planning is available on the host. Volume creation, formatting, mounting and lifecycle commands are restricted to the isolated test guest. Do not use it with important data.
+> Stratum is currently a research prototype. The default build permits only read-only planning on the host. An opt-in native pilot build has passed guest tests but has not been validated on a live host. Do not use it with important data.
 
 ## CLI
 
@@ -34,7 +34,22 @@ stratum open /bulk/stratum-origin
 
 Create allocates new backing files, initializes dm-cache, formats a new ext4 filesystem and mounts it at `/bulk/stratum-origin/data`. It refuses existing volume directories. Open never formats a volume. Status reports the cache utilization, read and write counters, hit rate, dirty blocks and mount state. Close refuses busy filesystems and unrelated mounts.
 
-The lifecycle commands require root-owned storage paths with no group or world writable ancestors. They remain restricted to the test guest. The current configuration format for complete volumes is version 3. An interrupted initialization can leave partial files behind and requires manual investigation. Do not manually attach those files as a volume.
+The lifecycle commands require root-owned storage paths with no group or world writable ancestors. The default build restricts these operations to the test guest. The current configuration format for complete volumes is version 3. An interrupted initialization can leave partial files behind and requires manual investigation. Do not manually attach those files as a volume.
+
+## Native pilot build
+
+Build the separate experimental executable as a normal user:
+
+```sh
+cmake -S . -B build/native -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DSTRATUM_ENABLE_NATIVE_PILOT=ON
+cmake --build build/native
+```
+
+Native lifecycle commands require an administrator with real and effective UID 0. Do not install this executable as setuid or grant it file capabilities. The intended pilot uses existing, separately mounted ext4 or Btrfs backing filesystems under root-owned, non-writable paths and requires the loop, dm_cache and dm_cache_smq modules to be loaded. Both paths must allow the intended user to traverse to the data directory.
+
+The optional `--owner UID:GID` argument sets the initial ext4 root directory ownership to a nonzero numeric user and group ID. The backing files and configuration remain root-owned. The mounted data directory is private to the designated user by default. This requires a formatter supporting the root_owner and root_perms extended options.
+
+Only disposable pilot data should be used. Native operation has not yet been tested outside QEMU.
 
 ## How it works
 
@@ -69,6 +84,7 @@ The filesystem experiment uses ext4 for the origin backing filesystem and Btrfs 
 | CLI fault injection | Seven guest boots, three forced terminations, allocation rollback, filesystem ENOSPC, missing cache, sparse backing file and corrupt metadata rejection |
 | Physical USB and NVMe | 73.3x faster median warm-cache random reads, 100% hits across four warm passes; full-volume scan 4.3% slower than bare USB |
 | Physical cache pressure | 1.18x overall read throughput, 3.56x faster original-region revisit, 26.48% cumulative hit rate, no evictions during the short run; all writes and the full origin verified |
+| Native pilot permissions | Opt-in binary tested without guest boot flag; authorized application user can write while backing files and administrative commands remain restricted |
 
 The raw guest logs are available in [results](results/).
 
@@ -101,6 +117,7 @@ python3 experiments/cli_lifecycle.py    # Requires the built test binaries
 python3 experiments/cli_cross_process.py # Requires the built CLI
 python3 experiments/cli_complete.py      # Requires the built CLI
 python3 experiments/cli_faults.py        # Requires the built CLI
+python3 experiments/cli_native_permissions.py # Requires default and native pilot builds
 ```
 
 For the physical USB experiment, provide an existing writable directory on a mounted removable USB filesystem:

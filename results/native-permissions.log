@@ -1,0 +1,40 @@
+[    0.043878] virt/tdx: TDX not supported by the host platform
+Error: Volume lifecycle is currently available only in the isolated test guest
+Error: Raw preparation is guest-test only
+Error: Use nonzero numeric UID:GID for --owner
+Error: Use nonzero numeric UID:GID for --owner
+Error: Native pilot lifecycle requires a real root administrator, not a setuid executable
+NATIVE_GATE_OK
+Stratum volume preparation
+
+Origin: /bulk (ext2/3/4)
+  Available: 1.78 GiB
+  Required with reserve: 1.12 GiB
+Cache: /fast (btrfs)
+  Available: 1.78 GiB
+  Required with reserve: 1.14 GiB
+
+Metadata allowance: 128 MiB
+Cache block: 256 KiB
+Mode: writethrough / SMQ
+
+Btrfs cache files will need NOCOW before allocation.
+
+Preliminary checks passed.
+Prepared: /bulk/stratum-origin
+Cache: /fast/stratum-cache
+Backing files allocated. Volume is not formatted or activated.
+Open: /bulk/stratum-origin/data
+cat: can't open '/bulk/stratum-origin/origin.img': Permission denied
+cat: can't open '/bulk/stratum-origin/volume.conf': Permission denied
+cat: can't open '/bulk/stratum-origin/data/payload': Permission denied
+Error: Native pilot lifecycle requires a real root administrator, not a setuid executable
+USER_ACCESS_OK
+Closed
+/bin/sh: can't create /bulk/stratum-origin/data/hidden: Permission denied
+CLOSED_ACCESS_OK
+Open: /bulk/stratum-origin/data
+Closed
+NATIVE_REOPEN_OK
+LAB_SUCCESS
+[    1.878143] reboot: Power down

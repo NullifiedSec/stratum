@@ -136,8 +136,11 @@ void show(const char* name, const Location& location, Bytes required) {
     std::cout << '\n';
 }
 
-int plan(char** argv, bool create = false, bool prepare_only = false) {
-    if (create) require_guest();
+int plan(char** argv, bool create = false, bool prepare_only = false, VolumeOwner owner = {}) {
+    if (create) {
+        require_lifecycle();
+        if (prepare_only && !in_test_guest()) throw std::runtime_error("Raw preparation is guest-test only");
+    }
     const auto origin_size = size_of(argv[4]);
     const auto cache_size = size_of(argv[5]);
     if (cache_size >= origin_size)
@@ -176,19 +179,41 @@ int plan(char** argv, bool create = false, bool prepare_only = false) {
         if (!module_known(module)) fail(std::string("Kernel support not detected: ") + module);
     std::cout << (ready ? "\nPreliminary checks passed.\n" : "\nPlan blocked.\n");
     if (create && ready) {
+        if (!in_test_guest()) {
+            for (const char* module : {"dm_cache", "dm_cache_smq", "loop"})
+                if (!fs::exists(fs::path("/sys/module") / module))
+                    throw std::runtime_error(std::string("Load kernel module before creating a volume: ") + module);
+            if (same_filesystem(origin, cache))
+                throw std::runtime_error("Native pilot requires separate backing filesystems");
+        }
         verify_privileged_directory(origin.path);
         verify_privileged_directory(cache.path);
         provision(origin.path, cache.path, origin_size, cache_size, !prepare_only);
-        if (!prepare_only) return volume_command("initialize", (origin.path / "stratum-origin").c_str());
+        if (!prepare_only) return volume_command("initialize", (origin.path / "stratum-origin").c_str(), owner);
     } else std::cout << "No files or storage mappings were created.\n";
     return ready ? 0 : 1;
+}
+
+VolumeOwner parse_owner(std::string_view value) {
+    const auto colon = value.find(':');
+    if (colon == std::string_view::npos) throw std::runtime_error("Use numeric UID:GID for --owner");
+    auto number = [](std::string_view part) {
+        unsigned long n{};
+        const auto r = std::from_chars(part.data(), part.data() + part.size(), n);
+        if (r.ec != std::errc{} || r.ptr != part.data() + part.size() || n == 0 ||
+            n >= std::numeric_limits<uid_t>::max() || n >= std::numeric_limits<gid_t>::max())
+            throw std::runtime_error("Use nonzero numeric UID:GID for --owner");
+        return n;
+    };
+    return {static_cast<uid_t>(number(value.substr(0, colon))),
+            static_cast<gid_t>(number(value.substr(colon + 1)))};
 }
 
 void help() {
     std::cout << "Stratum - experimental hybrid storage for Linux\n\n"
               << "Usage:\n"
               << "  stratum plan   <origin-dir> <cache-dir> <origin-size> <cache-size>\n"
-              << "  stratum create <origin-dir> <cache-dir> <origin-size> <cache-size>\n"
+              << "  stratum create <origin-dir> <cache-dir> <origin-size> <cache-size> [--owner UID:GID]\n"
               << "  stratum open   <volume-dir>\n"
               << "  stratum status <volume-dir>\n"
               << "  stratum close  <volume-dir>\n"
@@ -196,7 +221,12 @@ void help() {
               << "Example:\n"
               << "  stratum plan /mnt/media ~/cache 200G 20G\n\n"
               << "Sizes use binary M (MiB) or G (GiB).\n"
-              << "Plan checks capacity without writing. Storage changes are guest-test only.\n";
+              << "Plan checks capacity without writing.\n"
+#ifdef STRATUM_NATIVE_PILOT
+              << "Experimental native lifecycle requires root. Use only disposable storage.\n";
+#else
+              << "Storage changes are guest-test only.\n";
+#endif
 }
 
 int main(int argc, char** argv) {
@@ -204,6 +234,8 @@ int main(int argc, char** argv) {
         if (argc == 1 || (argc == 2 && std::string_view(argv[1]) == "--help")) { help(); return 0; }
         if (argc == 6 && std::string_view(argv[1]) == "plan") return plan(argv);
         if (argc == 6 && std::string_view(argv[1]) == "create") return plan(argv, true);
+        if (argc == 8 && std::string_view(argv[1]) == "create" && std::string_view(argv[6]) == "--owner")
+            return plan(argv, true, false, parse_owner(argv[7]));
         if (argc == 7 && std::string_view(argv[1]) == "create" &&
             std::string_view(argv[6]) == "--prepare-only") return plan(argv, true, true);
         if (argc == 3) {

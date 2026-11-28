@@ -33,6 +33,12 @@ class CliTest(unittest.TestCase):
             result = self.run_cli("plan", ".", ".", origin, cache)
             self.assertEqual(result.returncode, 2)
 
+    def test_invalid_owner(self):
+        for owner in ("", "1000", "0:1000", "1000:0", "1000:-1", "1000:4294967295", "1:2:3"):
+            result = self.run_cli("create", ".", ".", "2G", "1G", "--owner", owner)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("UID:GID", result.stderr)
+
     def test_create_rejects_invalid_inputs(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -43,16 +49,20 @@ class CliTest(unittest.TestCase):
             self.assertEqual(list(root.iterdir()), [])
 
     def test_lifecycle_refuses_host(self):
+        native = "Experimental native lifecycle requires root" in self.run_cli("--help").stdout
+        if native and os.getuid() == 0:
+            self.skipTest("Do not exercise native administrator lifecycle outside a disposable guest")
+        expected = "real root administrator" if native else "isolated test guest"
         with tempfile.TemporaryDirectory() as tmp:
             for command in ("open", "close", "status"):
                 result = self.run_cli(command, tmp)
                 self.assertEqual(result.returncode, 2)
-                self.assertIn("isolated test guest", result.stderr)
+                self.assertIn(expected, result.stderr)
             for args in [("create", tmp, tmp, "2G", "1G"),
                          ("create", tmp, tmp, "2G", "1G", "--prepare-only")]:
                 result = self.run_cli(*args)
                 self.assertEqual(result.returncode, 2)
-                self.assertIn("isolated test guest", result.stderr)
+                self.assertIn(expected, result.stderr)
             self.assertEqual(list(Path(tmp).iterdir()), [])
 
     def test_missing_directory(self):
