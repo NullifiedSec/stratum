@@ -42,6 +42,14 @@ class CliTest(unittest.TestCase):
             self.assertEqual(result.returncode, 2)
             self.assertEqual(list(root.iterdir()), [])
 
+    def test_lifecycle_refuses_host(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for command in ("open", "close", "status"):
+                result = self.run_cli(command, tmp)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("isolated test guest", result.stderr)
+            self.assertEqual(list(Path(tmp).iterdir()), [])
+
     def test_missing_directory(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(self.run_cli("plan", tmp, tmp + "/missing", "2G", "1G").returncode, 2)

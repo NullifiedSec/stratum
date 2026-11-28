@@ -38,4 +38,11 @@ expected=$(awk '/^EXPECTED / {print $2}' results/cli-lifecycle.log)
 recovered=$(awk '/^RECOVERED / {print $2}' results/cli-lifecycle.log)
 test -n "$expected"
 test "$expected" = "$recovered"
+for marker in LAB_SUCCESS EXTERNAL_LOOP_OK DUPLICATE_OPEN_OK BUSY_CLOSE_OK IDENTITY_MISMATCH_OK CLEAN_CLOSE_OK REOPEN_OK; do
+    grep -qx "$marker" results/cli-cross-process.log
+done
+expected=$(awk '/^EXPECTED / {print $2}' results/cli-cross-process.log)
+recovered=$(awk '/^RECOVERED / {print $2}' results/cli-cross-process.log)
+test -n "$expected"
+test "$expected" = "$recovered"
 echo "Local validation passed."

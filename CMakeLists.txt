@@ -5,7 +5,7 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
     message(FATAL_ERROR "Stratum requires Linux")
 endif()
 
-add_executable(stratum src/main.cpp src/provision.cpp)
+add_executable(stratum src/main.cpp src/provision.cpp src/storage_session.cpp src/volume_commands.cpp)
 target_compile_features(stratum PRIVATE cxx_std_20)
 set_target_properties(stratum PROPERTIES CXX_EXTENSIONS OFF)
 target_compile_options(stratum PRIVATE -Wall -Wextra -Wpedantic -Werror)

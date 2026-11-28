@@ -5,7 +5,7 @@ Experimental hybrid storage for Linux using dm-cache.
 The idea is to use a small amount of SSD space to accelerate a much larger HDD volume without repartitioning either drive. Stratum uses the existing Linux device mapper to cache frequently accessed blocks across file-backed storage devices.
 
 > [!WARNING]
-> Stratum is currently a research prototype. The native CLI can plan storage layouts and allocate backing files. Formatting and activation are not implemented in the CLI. Do not use it with important data.
+> Stratum is currently a research prototype. The native CLI can plan storage layouts and allocate backing files. Opening and closing volumes is restricted to the isolated test guest. Do not use it with important data.
 
 ## CLI
 
@@ -33,6 +33,16 @@ This allocates the requested space in new `stratum-origin` and `stratum-cache` d
 
 Provisioning has been tested inside QEMU with disposable ext4 and Btrfs disks. An interrupted process can leave partial files behind. Do not manually attach them as a volume.
 
+The lifecycle experiment uses three additional commands inside the test guest:
+
+```sh
+stratum open /bulk/stratum-origin
+stratum status /bulk/stratum-origin
+stratum close /bulk/stratum-origin
+```
+
+The commands verify the volume configuration, backing file identities and live mapping. Closing refuses a busy mapping. Opening does not format the volume. Existing version 1 configurations are not supported by the lifecycle commands.
+
 ## How it works
 
 - An origin image on bulk storage holds the actual data.
@@ -59,6 +69,7 @@ The filesystem experiment uses ext4 for the origin backing filesystem and Btrfs 
 | Cache eviction | 256 demotions and 512 total promotions |
 | CLI provisioning | Exclusive allocation, collision rollback and matching recovered file hash |
 | C++ storage lifecycle | Direct kernel loop and device-mapper ioctls, busy-close rejection, invalid metadata rollback and verified reopening |
+| Cross-process lifecycle | Duplicate open protection, backing file identity checks, clean close and verified reopening |
 
 The raw guest logs are available in [results](results/).
 
@@ -87,6 +98,7 @@ python3 experiments/migration_and_eviction.py
 python3 experiments/file_backed_filesystem.py
 python3 experiments/cli_provisioning.py  # Requires the built CLI
 python3 experiments/cli_lifecycle.py    # Requires the built test binaries
+python3 experiments/cli_cross_process.py # Requires the built CLI
 ```
 
 ## Validation

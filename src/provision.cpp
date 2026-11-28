@@ -1,5 +1,7 @@
 #include "provision.hpp"
 #include <algorithm>
+#include <array>
+#include <sys/random.h>
 #include <cerrno>
 #include <fcntl.h>
 #include <iostream>
@@ -11,6 +13,7 @@
 #include <sys/stat.h>
 #include <sys/statfs.h>
 #include <sys/statvfs.h>
+#include <sys/xattr.h>
 #include <unistd.h>
 #include <linux/fs.h>
 #include <linux/magic.h>
@@ -37,6 +40,21 @@ public:
     Fd(Fd&& other) noexcept : fd_(std::exchange(other.fd_, -1)) {}
     int get() const { return fd_; }
 };
+
+std::string volume_id() {
+    std::array<unsigned char, 16> bytes{};
+    std::size_t offset = 0;
+    while (offset < bytes.size()) {
+        const auto n = getrandom(bytes.data() + offset, bytes.size() - offset, 0);
+        if (n < 0 && errno == EINTR) continue;
+        if (n <= 0) fail("Generate volume ID", n == 0 ? EIO : errno);
+        offset += static_cast<std::size_t>(n);
+    }
+    constexpr char hex[] = "0123456789abcdef";
+    std::string id;
+    for (auto byte : bytes) { id += hex[byte >> 4]; id += hex[byte & 15]; }
+    return id;
+}
 
 void sync_fd(int fd) {
     if (fsync(fd)) fail("fsync");
@@ -104,11 +122,14 @@ public:
         if (unlinkat(parent_, name_, AT_REMOVEDIR)) failed = true;
         if (failed) std::cerr << "Rollback incomplete for " << name_ << "; inspect manually.\n";
     }
-    void allocate(unsigned index, Bytes bytes, bool nocow) {
+    void allocate(unsigned index, Bytes bytes, bool nocow, const std::string& id) {
         int raw = openat(fd_.get(), files_[index], O_RDWR | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600);
         if (raw < 0) fail(std::string("Create ") + files_[index]);
         Fd file(raw);
         created_[index] = true;
+        const auto identity = id + ":" + files_[index];
+        if (fsetxattr(file.get(), "user.stratum.identity", identity.data(), identity.size(), XATTR_CREATE))
+            fail("Bind backing file to volume identity");
         if (nocow) {
             long flags = 0;
             if (ioctl(file.get(), FS_IOC_GETFLAGS, &flags)) fail("Read Btrfs file flags");
@@ -163,11 +184,13 @@ void provision(const std::filesystem::path& origin, const std::filesystem::path&
 
     VolumeDir origin_dir(slow.fd.get(), "stratum-origin");
     VolumeDir cache_dir(fast.fd.get(), "stratum-cache");
-    origin_dir.allocate(0, origin_size, slow.fs.f_type == BTRFS_SUPER_MAGIC);
-    cache_dir.allocate(1, cache_size, fast.fs.f_type == BTRFS_SUPER_MAGIC);
-    cache_dir.allocate(2, metadata, fast.fs.f_type == BTRFS_SUPER_MAGIC);
+    const auto id = volume_id();
+    origin_dir.allocate(0, origin_size, slow.fs.f_type == BTRFS_SUPER_MAGIC, id);
+    cache_dir.allocate(1, cache_size, fast.fs.f_type == BTRFS_SUPER_MAGIC, id);
+    cache_dir.allocate(2, metadata, fast.fs.f_type == BTRFS_SUPER_MAGIC, id);
     cache_dir.sync();
-    origin_dir.manifest("version=1\nstate=prepared\norigin_bytes=" + std::to_string(origin_size) +
+    origin_dir.manifest("version=2\nstate=prepared\nid=" + id +
+        "\norigin_bytes=" + std::to_string(origin_size) +
         "\ncache_bytes=" + std::to_string(cache_size) + "\nmetadata_bytes=" + std::to_string(metadata) +
         "\ncache_directory=" + (cache / "stratum-cache").string() + "\n");
     origin_dir.sync();

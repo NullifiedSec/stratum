@@ -1,6 +1,8 @@
 #include "storage_session.hpp"
 
+#include <algorithm>
 #include <array>
+#include <sstream>
 #include <cerrno>
 #include <cstdint>
 #include <cstring>
@@ -61,6 +63,22 @@ public:
             throw std::runtime_error("Expected a single-link, aligned regular backing file");
         size_ = static_cast<std::uint64_t>(st.st_size);
         if (flock(backing_.get(), LOCK_EX | LOCK_NB)) fail("Lock backing file");
+        for (const auto& entry : std::filesystem::directory_iterator("/sys/block")) {
+            const auto name = entry.path().filename().string();
+            if (!name.starts_with("loop") || !std::filesystem::exists(entry.path() / "loop/backing_file"))
+                continue;
+            Fd active(::open(("/dev/" + name).c_str(), O_RDONLY | O_NOFOLLOW | O_CLOEXEC));
+            struct stat active_stat {};
+            struct loop_info64 info {};
+            if (fstat(active.get(), &active_stat) || !S_ISBLK(active_stat.st_mode) ||
+                major(active_stat.st_rdev) != 7) throw std::runtime_error("Invalid active loop node");
+            if (ioctl(active.get(), LOOP_GET_STATUS64, &info)) {
+                if (errno == ENXIO) continue;
+                fail("Inspect active loop");
+            }
+            if (info.lo_inode == st.st_ino && info.lo_device == st.st_dev)
+                throw std::runtime_error("Backing file is already attached to a loop device");
+        }
         Fd control(::open("/dev/loop-control", O_RDWR | O_CLOEXEC | O_NOFOLLOW));
         struct stat ctl {};
         if (fstat(control.get(), &ctl) || !S_ISCHR(ctl.st_mode) ||
@@ -145,9 +163,9 @@ class Mapping {
         if (ioctl(control_.get(), op, buffer.header())) fail(operation);
     }
 public:
-    Mapping(const Loop& origin, const Loop& cache, const Loop& meta)
+    Mapping(const Loop& origin, const Loop& cache, const Loop& meta, const std::string& identity)
         : control_(::open("/dev/mapper/control", O_RDWR | O_NOFOLLOW | O_CLOEXEC)),
-          id_("STRATUM-" + random_id()), name_("stratum-" + id_.substr(8)) {
+          id_("STRATUM-" + (identity.empty() ? random_id() : identity)), name_("stratum-" + id_.substr(8)) {
         struct stat ctl {};
         if (fstat(control_.get(), &ctl) || !S_ISCHR(ctl.st_mode) ||
             major(ctl.st_rdev) != 10 || minor(ctl.st_rdev) != 236)
@@ -201,6 +219,7 @@ public:
             }
         }
     }
+    void persist() noexcept { owned_ = false; }
     void close() {
         if (!owned_) return;
         DmBuffer remove(id_);
@@ -219,14 +238,123 @@ struct StorageSession::Impl {
     Loop origin, cache, metadata;
     Mapping mapping;
     Impl(const std::filesystem::path& a, const std::filesystem::path& b,
-         const std::filesystem::path& c)
-        : origin(a), cache(b), metadata(c), mapping(origin, cache, metadata) {}
+         const std::filesystem::path& c, const std::string& identity)
+        : origin(a), cache(b), metadata(c), mapping(origin, cache, metadata, identity) {}
 };
 
 StorageSession::StorageSession(const std::filesystem::path& origin,
                                const std::filesystem::path& cache,
-                               const std::filesystem::path& metadata)
-    : impl_(std::make_unique<Impl>(origin, cache, metadata)) {}
+                               const std::filesystem::path& metadata,
+                               const std::string& identity)
+    : impl_(std::make_unique<Impl>(origin, cache, metadata, identity)) {}
+void StorageSession::persist() {
+    if (!impl_) throw std::runtime_error("Session is closed");
+    impl_->mapping.persist();
+    impl_.reset();
+}
+namespace {
+struct BackingIdentity {
+    dev_t dev;
+    ino_t inode;
+    std::uint64_t size;
+};
+
+BackingIdentity file_identity(const std::filesystem::path& path) {
+    Fd fd(::open(path.c_str(), O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK));
+    struct stat st {};
+    if (fstat(fd.get(), &st)) fail("Inspect backing file");
+    if (!S_ISREG(st.st_mode) || st.st_nlink != 1 || st.st_size <= 0 ||
+        st.st_size % cache_block != 0)
+        throw std::runtime_error("Invalid backing file identity");
+    return {st.st_dev, st.st_ino, static_cast<std::uint64_t>(st.st_size)};
+}
+
+void verify_loop(const std::string& id, const BackingIdentity& expected) {
+    if (!id.starts_with("7:") || id.size() <= 2 ||
+        !std::all_of(id.begin()+2, id.end(), [](char c){ return c >= '0' && c <= '9'; }))
+        throw std::runtime_error("Unexpected non-loop mapping dependency");
+    const auto number = std::stoul(id.substr(2));
+    Fd fd(::open(("/dev/loop" + std::to_string(number)).c_str(),
+                 O_RDONLY | O_CLOEXEC | O_NOFOLLOW));
+    struct stat st {};
+    struct loop_info64 info {};
+    std::uint64_t length{};
+    if (fstat(fd.get(), &st) || !S_ISBLK(st.st_mode) ||
+        major(st.st_rdev) != 7 || minor(st.st_rdev) != number ||
+        ioctl(fd.get(), LOOP_GET_STATUS64, &info) || ioctl(fd.get(), BLKGETSIZE64, &length))
+        throw std::runtime_error("Cannot verify active loop dependency");
+    if (info.lo_device != expected.dev || info.lo_inode != expected.inode ||
+        info.lo_offset || length != expected.size ||
+        !(info.lo_flags & LO_FLAGS_AUTOCLEAR) || !(info.lo_flags & LO_FLAGS_DIRECT_IO) ||
+        (info.lo_flags & LO_FLAGS_READ_ONLY))
+        throw std::runtime_error("Active mapping does not match its backing files");
+}
+
+std::string target_params(DmBuffer& b, std::uint64_t sectors) {
+    auto* h = b.header();
+    if (h->target_count != 1 || h->data_start > b.bytes.size() - sizeof(dm_target_spec) ||
+        h->data_size > b.bytes.size() || h->data_start + sizeof(dm_target_spec) >= h->data_size ||
+        (h->flags & DM_BUFFER_FULL_FLAG))
+        throw std::runtime_error("Unexpected device mapper table");
+    const auto* t = reinterpret_cast<const dm_target_spec*>(b.bytes.data() + h->data_start);
+    if (t->sector_start != 0 || t->length != sectors ||
+        std::strncmp(t->target_type, "cache", sizeof(t->target_type)) != 0)
+        throw std::runtime_error("Unexpected device mapper target");
+    const auto* start = reinterpret_cast<const char*>(t + 1);
+    const auto available = h->data_size - h->data_start - sizeof(*t);
+    const auto length = strnlen(start, available);
+    if (length == available) throw std::runtime_error("Unterminated target parameters");
+    return {start, length};
+}
+}
+
+std::string StorageSession::status(const std::filesystem::path& origin,
+                                   const std::filesystem::path& cache,
+                                   const std::filesystem::path& metadata,
+                                   const std::string& identity, bool remove) {
+    if (identity.size() != 32 ||
+        identity.find_first_not_of("0123456789abcdef") != std::string::npos)
+        throw std::runtime_error("Invalid volume identity");
+    const auto a = file_identity(origin), b = file_identity(cache), c = file_identity(metadata);
+    if (a.size <= b.size || c.size != metadata_size)
+        throw std::runtime_error("Invalid volume sizes");
+    Fd control(::open("/dev/mapper/control", O_RDWR | O_NOFOLLOW | O_CLOEXEC));
+    struct stat ctl {};
+    if (fstat(control.get(), &ctl) || !S_ISCHR(ctl.st_mode) ||
+        major(ctl.st_rdev) != 10 || minor(ctl.st_rdev) != 236)
+        throw std::runtime_error("Invalid device mapper control");
+    const std::string uuid = "STRATUM-" + identity;
+    DmBuffer table(uuid);
+    table.header()->flags = DM_STATUS_TABLE_FLAG;
+    if (ioctl(control.get(), DM_TABLE_STATUS, table.header())) {
+        if (errno == ENXIO || errno == ENODEV) return "Closed";
+        fail("Inspect cache table");
+    }
+    if (!(table.header()->flags & DM_ACTIVE_PRESENT_FLAG) ||
+        (table.header()->flags & (DM_SUSPEND_FLAG | DM_READONLY_FLAG)))
+        throw std::runtime_error("Mapping is not active and writable");
+    std::istringstream params(target_params(table, a.size / 512));
+    std::string m, f, o, mode, policy;
+    unsigned block_sectors{}, features{}, policy_args{};
+    if (!(params >> m >> f >> o >> block_sectors >> features >> mode >> policy >> policy_args) ||
+        block_sectors != 512 || features != 1 || mode != "writethrough" || policy != "smq")
+        throw std::runtime_error("Unexpected cache mapping parameters");
+    verify_loop(o, a);
+    verify_loop(f, b);
+    verify_loop(m, c);
+    if (remove) {
+        DmBuffer request(uuid);
+        if (ioctl(control.get(), DM_DEV_REMOVE, request.header())) fail("Close volume (unmount it first)");
+        return "Closed";
+    }
+    const auto node = "/dev/dm-" + std::to_string(minor(static_cast<dev_t>(table.header()->dev)));
+    struct stat st {};
+    if (lstat(node.c_str(), &st) || !S_ISBLK(st.st_mode) ||
+        st.st_rdev != static_cast<dev_t>(table.header()->dev))
+        throw std::runtime_error("Mapping node identity mismatch");
+    return "Open: " + node;
+}
+
 StorageSession::~StorageSession() = default;
 std::filesystem::path StorageSession::device() const {
     if (!impl_) throw std::runtime_error("Session is closed");

@@ -1,0 +1,84 @@
+[    0.044790] virt/tdx: TDX not supported by the host platform
+Stratum volume preparation
+
+Origin: /bulk (ext2/3/4)
+  Available: 1.78 GiB
+  Required with reserve: 1.12 GiB
+Cache: /fast (btrfs)
+  Available: 1.78 GiB
+  Required with reserve: 1.14 GiB
+
+Metadata allowance: 128 MiB
+Cache block: 256 KiB
+Mode: writethrough / SMQ
+
+Btrfs cache files will need NOCOW before allocation.
+
+Preliminary checks passed.
+Error: Create directory stratum-cache: File exists
+ROLLBACK_OK
+Stratum volume preparation
+
+Origin: /bulk (ext2/3/4)
+  Available: 1.78 GiB
+  Required with reserve: 1.12 GiB
+Cache: /fast (btrfs)
+  Available: 1.78 GiB
+  Required with reserve: 1.14 GiB
+
+Metadata allowance: 128 MiB
+Cache block: 256 KiB
+Mode: writethrough / SMQ
+
+Btrfs cache files will need NOCOW before allocation.
+
+Preliminary checks passed.
+Prepared: /bulk/stratum-origin
+Cache: /fast/stratum-cache
+Backing files allocated. Volume is not formatted or activated.
+---------------C------ /fast/stratum-cache/cache.img
+---------------C------ /fast/stratum-cache/metadata.img
+Stratum volume preparation
+
+Origin: /bulk (ext2/3/4)
+  Available: 1.66 GiB
+  Required with reserve: 1.12 GiB
+Cache: /fast (btrfs)
+  Available: 1.77 GiB
+  Required with reserve: 1.14 GiB
+
+Metadata allowance: 128 MiB
+Cache block: 256 KiB
+Mode: writethrough / SMQ
+
+Btrfs cache files will need NOCOW before allocation.
+
+Preliminary checks passed.
+Error: Create directory stratum-origin: File exists
+COLLISION_OK
+Error: Backing file is already attached to a loop device
+EXTERNAL_LOOP_OK
+Open: /dev/dm-0
+DUPLICATE_OPEN_OK
+8+0 records in
+8+0 records out
+8388608 bytes (8.0MB) copied, 0.027563 seconds, 290.2MB/s
+Error: Close volume (unmount it first): Device or resource busy
+BUSY_CLOSE_OK
+Error: Backing file volume identity mismatch: /fast/stratum-cache/cache.img
+Error: Active mapping does not match its backing files
+IDENTITY_MISMATCH_OK
+CLEAN_CLOSE_OK
+REOPEN_OK
+e2fsck 1.47.4 (6-Mar-2025)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+/dev/loop0: 13/32768 files (0.0% non-contiguous), 22203/131072 blocks
+[    1.997039] EXT4-fs (loop0): write access unavailable, skipping orphan cleanup
+EXPECTED 942dd8b5c6a711b5725058ba477415f3760577bcebf8eab397db5f680ebc0505  /game/payload
+RECOVERED 942dd8b5c6a711b5725058ba477415f3760577bcebf8eab397db5f680ebc0505  /game/payload
+LAB_SUCCESS
+[    2.094570] reboot: Power down

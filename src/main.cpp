@@ -1,4 +1,5 @@
 #include "provision.hpp"
+#include "volume_commands.hpp"
 #include <algorithm>
 #include <charconv>
 #include <cstdint>
@@ -195,6 +196,11 @@ int main(int argc, char** argv) {
         if (argc == 1 || (argc == 2 && std::string_view(argv[1]) == "--help")) { help(); return 0; }
         if (argc == 6 && std::string_view(argv[1]) == "plan") return plan(argv);
         if (argc == 6 && std::string_view(argv[1]) == "create") return plan(argv, true);
+        if (argc == 3) {
+            const std::string_view command(argv[1]);
+            if (command == "open" || command == "close" || command == "status")
+                return volume_command(command, argv[2]);
+        }
         help();
         std::cerr << "Invalid command or arguments.\n";
         return 2;
