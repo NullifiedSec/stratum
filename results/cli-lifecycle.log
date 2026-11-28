@@ -1,0 +1,81 @@
+[    0.043924] virt/tdx: TDX not supported by the host platform
+Stratum volume preparation
+
+Origin: /bulk (ext2/3/4)
+  Available: 1.78 GiB
+  Required with reserve: 1.12 GiB
+Cache: /fast (btrfs)
+  Available: 1.78 GiB
+  Required with reserve: 1.14 GiB
+
+Metadata allowance: 128 MiB
+Cache block: 256 KiB
+Mode: writethrough / SMQ
+
+Btrfs cache files will need NOCOW before allocation.
+
+Preliminary checks passed.
+Error: Create directory stratum-cache: File exists
+ROLLBACK_OK
+Stratum volume preparation
+
+Origin: /bulk (ext2/3/4)
+  Available: 1.78 GiB
+  Required with reserve: 1.12 GiB
+Cache: /fast (btrfs)
+  Available: 1.78 GiB
+  Required with reserve: 1.14 GiB
+
+Metadata allowance: 128 MiB
+Cache block: 256 KiB
+Mode: writethrough / SMQ
+
+Btrfs cache files will need NOCOW before allocation.
+
+Preliminary checks passed.
+Prepared: /bulk/stratum-origin
+Cache: /fast/stratum-cache
+Backing files allocated. Volume is not formatted or activated.
+---------------C------ /fast/stratum-cache/cache.img
+---------------C------ /fast/stratum-cache/metadata.img
+Stratum volume preparation
+
+Origin: /bulk (ext2/3/4)
+  Available: 1.66 GiB
+  Required with reserve: 1.12 GiB
+Cache: /fast (btrfs)
+  Available: 1.77 GiB
+  Required with reserve: 1.14 GiB
+
+Metadata allowance: 128 MiB
+Cache block: 256 KiB
+Mode: writethrough / SMQ
+
+Btrfs cache files will need NOCOW before allocation.
+
+Preliminary checks passed.
+Error: Create directory stratum-origin: File exists
+COLLISION_OK
+ALIAS_ROLLBACK_OK
+LOOP_ROLLBACK_OK
+[    0.946342] device-mapper: cache metadata: sb_check failed: blocknr 11936128518282651045: wanted 0
+[    0.947514] device-mapper: block manager: superblock validator check failed for block 0
+[    0.948659] device-mapper: cache metadata: couldn't read lock superblock
+[    0.955690] device-mapper: table: 253:0: cache: Error creating metadata object (-ENOTBLK)
+[    0.956724] device-mapper: ioctl: error adding target to table
+TABLE_ROLLBACK_OK
+BUSY_CLOSE_OK
+CLEAN_CLOSE_OK
+REOPEN_OK
+e2fsck 1.47.4 (6-Mar-2025)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+/dev/loop0: 13/32768 files (0.0% non-contiguous), 22203/131072 blocks
+[    2.007060] EXT4-fs (loop0): write access unavailable, skipping orphan cleanup
+EXPECTED c5fc49be79daa009ab58bde9a2c32af5692e33dd21f3fa703c32bb9e24f32c84  /game/payload
+RECOVERED c5fc49be79daa009ab58bde9a2c32af5692e33dd21f3fa703c32bb9e24f32c84  /game/payload
+LAB_SUCCESS
+[    2.126109] reboot: Power down

@@ -58,6 +58,7 @@ The filesystem experiment uses ext4 for the origin backing filesystem and Btrfs 
 | File-backed filesystem | Direct I/O enabled, e2fsck passed and recovered file hash matched |
 | Cache eviction | 256 demotions and 512 total promotions |
 | CLI provisioning | Exclusive allocation, collision rollback and matching recovered file hash |
+| C++ storage lifecycle | Direct kernel loop and device-mapper ioctls, busy-close rejection, invalid metadata rollback and verified reopening |
 
 The raw guest logs are available in [results](results/).
 
@@ -85,6 +86,7 @@ python3 experiments/block_size_and_recovery.py
 python3 experiments/migration_and_eviction.py
 python3 experiments/file_backed_filesystem.py
 python3 experiments/cli_provisioning.py  # Requires the built CLI
+python3 experiments/cli_lifecycle.py    # Requires the built test binaries
 ```
 
 ## Validation

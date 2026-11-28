@@ -31,4 +31,11 @@ expected=$(awk '/^EXPECTED / {print $2}' results/cli-provisioning.log)
 recovered=$(awk '/^RECOVERED / {print $2}' results/cli-provisioning.log)
 test -n "$expected"
 test "$expected" = "$recovered"
+for marker in LAB_SUCCESS ALIAS_ROLLBACK_OK LOOP_ROLLBACK_OK TABLE_ROLLBACK_OK BUSY_CLOSE_OK CLEAN_CLOSE_OK REOPEN_OK; do
+    grep -qx "$marker" results/cli-lifecycle.log
+done
+expected=$(awk '/^EXPECTED / {print $2}' results/cli-lifecycle.log)
+recovered=$(awk '/^RECOVERED / {print $2}' results/cli-lifecycle.log)
+test -n "$expected"
+test "$expected" = "$recovered"
 echo "Local validation passed."
