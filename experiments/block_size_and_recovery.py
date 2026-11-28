@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Guest-only adaptive cache tests; never attaches host block devices."""
 import pathlib, subprocess, sys, threading
-src=pathlib.Path(__file__).with_name('stratum-pressure.py')
+src=pathlib.Path(__file__).with_name('cache_capacity.py')
 # Reuse the verified initramfs builder, not its workload or launch logic.
 prefix=src.read_text().split("code = r'''",1)[0]
 exec(compile(prefix,str(src),'exec'))
-code=pathlib.Path(__file__).with_name('stratum-adaptive.c').read_text()
+code=pathlib.Path(__file__).with_name('block_size_and_recovery.c').read_text()
 (base/'bench.c').write_text(code)
 subprocess.run(['gcc','-O2','-Wall','-Wextra','-Werror','-pthread',str(base/'bench.c'),'-o',str(base/'bench')],check=True)
 binary(base/'bench','/usr/bin/bench')

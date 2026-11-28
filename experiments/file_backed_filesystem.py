@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """File-backed hybrid filesystem inside a disposable KVM guest only."""
 import pathlib
-src=pathlib.Path(__file__).with_name('stratum-pressure.py')
+src=pathlib.Path(__file__).with_name('cache_capacity.py')
 exec(compile(src.read_text().split("code = r'''",1)[0],str(src),'exec'))
 for cmd in ['mkfs.ext4','mkfs.btrfs','fallocate','chattr','losetup','e2fsck']:
  binary(shutil.which(cmd),'/usr/bin/'+cmd)
-subprocess.run(['gcc','-O2','-Wall','-Wextra','-Werror',str(pathlib.Path(__file__).with_name('stratum-fsctl.c')),'-o',str(base/'fsctl')],check=True)
+subprocess.run(['gcc','-O2','-Wall','-Wextra','-Werror',str(pathlib.Path(__file__).with_name('filesystem_helpers.c')),'-o',str(base/'fsctl')],check=True)
 binary(base/'fsctl','/usr/bin/fsctl')
 loop_module=subprocess.check_output(['modinfo','-F','filename','loop'],text=True).strip()
 with (root/'modules'/'loop.ko').open('wb') as f:

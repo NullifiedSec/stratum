@@ -125,7 +125,7 @@ int main(int argc, char **argv) {
     close(fd); free(buf); return 0;
 }
 '''
-code = pathlib.Path(__file__).with_name('stratum-pressure.c').read_text()
+code = pathlib.Path(__file__).with_name('cache_capacity.c').read_text()
 (base / 'bench.c').write_text(code)
 subprocess.run(['gcc', '-O2', '-Wall', '-Wextra', '-Werror', '-pthread', str(base / 'bench.c'), '-o', str(base / 'bench')], check=True)
 binary(base / 'bench', '/usr/bin/bench')

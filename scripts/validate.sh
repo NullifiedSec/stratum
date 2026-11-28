@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+python3 -W error::SyntaxWarning -m py_compile experiments/*.py
+mkdir -p build
+for source in experiments/*.c; do
+    gcc -std=gnu17 -O2 -Wall -Wextra -Werror -pthread "$source" -o "build/$(basename "$source" .c)"
+done
+
+for log in results/{01-basic,02-pressure,adaptive,aging,reboot,crash-reopen,cache-absent,filesystem}.log; do
+    grep -qx LAB_SUCCESS "$log"
+done
+grep -qx CRASH_READY results/interruption.log
+if grep -qiE 'LAB_FAILURE|mismatch block' results/*.log; then
+    echo "Unexpected failure marker in archived results" >&2
+    exit 1
+fi
+expected=$(awk '/^EXPECTED / {print $2}' results/filesystem.log)
+recovered=$(awk '/^RECOVERED / {print $2}' results/filesystem.log)
+test -n "$expected"
+test "$expected" = "$recovered"
+echo "Local validation passed."

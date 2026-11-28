@@ -1,9 +1,6 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -18,27 +15,5 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - name: Python syntax
-        run: python3 -W error::SyntaxWarning -m py_compile experiments/*.py
-      - name: Build benchmark binaries
-        run: |
-          set -euo pipefail
-          mkdir -p build
-          for source in experiments/*.c; do
-            gcc -std=gnu17 -O2 -Wall -Wextra -Werror -pthread "$source" -o "build/$(basename "$source" .c)"
-          done
-      - name: Validate archived experiment evidence
-        run: |
-          set -euo pipefail
-          for log in results/01-basic.log results/02-pressure.log results/adaptive.log results/aging.log results/reboot.log results/crash-reopen.log results/cache-absent.log results/filesystem.log; do
-            grep -qx LAB_SUCCESS "$log"
-          done
-          grep -qx CRASH_READY results/interruption.log
-          if grep -qiE 'LAB_FAILURE|mismatch block' results/*.log; then
-            echo "Unexpected failure marker in archived results"
-            exit 1
-          fi
-          expected=$(awk '/^EXPECTED / {print $2}' results/filesystem.log)
-          recovered=$(awk '/^RECOVERED / {print $2}' results/filesystem.log)
-          test -n "$expected"
-          test "$expected" = "$recovered"
+      - name: Validate source and archived evidence
+        run: bash scripts/validate.sh

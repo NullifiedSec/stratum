@@ -38,19 +38,17 @@ The original harnesses are retained in [experiments](experiments/). Review sourc
 From the repository root:
 
 ```sh
-python3 experiments/stratum-lab.py
-python3 experiments/stratum-pressure.py
-python3 experiments/stratum-adaptive.py
-python3 experiments/stratum-aging.py
-python3 experiments/stratum-filesystem.py
+python3 experiments/basic_cache.py
+python3 experiments/cache_capacity.py
+python3 experiments/block_size_and_recovery.py
+python3 experiments/migration_and_eviction.py
+python3 experiments/file_backed_filesystem.py
 ```
 
 The harnesses are research code, not a general-purpose installer. They have been run on a single Arch-family host (kernel 7.2.5-1-cachyos). Compatibility with other distributions is not established.
 
-## Next milestone
+## Validation
 
-A standalone native CLI with explicit validation, exclusive file creation, safe lifecycle handling, cache telemetry, and a documented recovery path. Before deployment: fault injection, filesystem-level recovery tests, a disposable native pilot, then actual HDD/SSD workload measurements with the owner's consent.
-
-No automatic activation, writeback caching, repartitioning, or migration of existing user data is part of the initial scope.
+Run `bash scripts/validate.sh` locally to compile the benchmark sources, check Python syntax, and validate archived experiment evidence. GitHub Actions provides the same checks on manual dispatch only. Neither validation path executes the virtual-machine experiments.
 
 Reference: [Linux dm-cache documentation](https://docs.kernel.org/admin-guide/device-mapper/cache.html).
