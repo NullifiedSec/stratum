@@ -1,0 +1,23 @@
+Native pilot, 2026-11-28, kernel 7.2.5-1-cachyos
+Binary source commit 59e868a69cc5915c8305031d55cfec0fbbe6fd1a
+Origin: USB 2.0 SanDisk Cruzer Blade, ext4, 4 GiB image
+Cache: NVMe Btrfs, 1 GiB image, 128 MiB metadata
+Mapping: /dev/dm-1; ext4 mounted rw,nosuid,nodev
+Application directory ownership: 1000:1000 mode 0700
+NATIVE_USER_IO_OK 64 MiB payload and SQLite 10000 records
+PAYLOAD_SHA256 bc6cba28aab1acabf04200959f421fb9644333ad25817e2bd872ce04fb6e5cbe
+Close/open: user-reported cache blocks 281 before and 281 after
+REOPEN_SHA256 bc6cba28aab1acabf04200959f421fb9644333ad25817e2bd872ce04fb6e5cbe
+REOPEN_SQLITE_OK 10000
+Native direct I/O, 2048 random 4 KiB reads per pass, one worker
+hybrid seconds 0.751285 0.248565 0.179750
+nvme seconds 0.162395 0.136125 0.118969
+NATIVE_DIRECT_IO_OK 12288 verified reads
+Boot before: 0dbd7c49-5eac-411a-a46a-48083fb04342
+Boot after: f560b8c4-fc8a-4b80-afda-6e8be170f86a
+User-reported post-reboot status: 537/4096 cached blocks, 7103 read hits, 372 misses, 0 promotions, 0 dirty blocks, rw no needs_check
+Post-reboot independently verified same mapping UUID and mounted ext4
+REBOOT_SHA256 bc6cba28aab1acabf04200959f421fb9644333ad25817e2bd872ce04fb6e5cbe
+REBOOT_SQLITE_OK 10000
+NATIVE_REBOOT_OK
+Clean shutdown and manual reopen only. No physical power-loss claim.
