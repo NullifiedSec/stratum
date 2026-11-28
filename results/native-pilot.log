@@ -21,3 +21,16 @@ REBOOT_SHA256 bc6cba28aab1acabf04200959f421fb9644333ad25817e2bd872ce04fb6e5cbe
 REBOOT_SQLITE_OK 10000
 NATIVE_REBOOT_OK
 Clean shutdown and manual reopen only. No physical power-loss claim.
+Missing cache simulation: clean close, temporary cache directory rename
+Normal open rejected missing cache; no leaked Stratum mapping or loop devices
+User-reported e2fsck -fn: all five passes completed, 15/262144 files, 53802/1048576 blocks
+Independently verified origin-only /dev/loop0 read-only, ext4 ro,norecovery
+ORIGIN_RECOVERY_SHA256 bc6cba28aab1acabf04200959f421fb9644333ad25817e2bd872ce04fb6e5cbe
+ORIGIN_RECOVERY_SQLITE_OK 10000
+NATIVE_ORIGIN_RECOVERY_OK
+After read-only recovery detach and cache directory restoration:
+User-reported 537/4096 blocks, 7839 read hits, 374 misses, 0 promotions, 0 dirty blocks
+RESTORED_SHA256 bc6cba28aab1acabf04200959f421fb9644333ad25817e2bd872ce04fb6e5cbe
+RESTORED_SQLITE_OK 10000
+NATIVE_RESTORE_OK
+Simulated cache absence after clean close, not actual SSD failure.

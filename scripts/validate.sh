@@ -84,4 +84,12 @@ done
 grep -qx NATIVE_REBOOT_OK results/native-pilot.log
 grep -qx 'REBOOT_SQLITE_OK 10000' results/native-pilot.log
 test "$(awk '/^PAYLOAD_SHA256 / {print $2}' results/native-pilot.log)" = "$(awk '/^REBOOT_SHA256 / {print $2}' results/native-pilot.log)"
+for marker in NATIVE_ORIGIN_RECOVERY_OK NATIVE_RESTORE_OK; do
+    grep -qx "$marker" results/native-pilot.log
+done
+expected=$(awk '/^PAYLOAD_SHA256 / {print $2}' results/native-pilot.log)
+test -n "$expected"
+for marker in ORIGIN_RECOVERY_SHA256 RESTORED_SHA256; do
+    test "$expected" = "$(awk -v marker="$marker" '$1 == marker {print $2}' results/native-pilot.log)"
+done
 echo "Local validation passed."

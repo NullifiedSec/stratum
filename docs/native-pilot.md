@@ -41,6 +41,6 @@ Create refuses existing volume directories. Open never formats. An interrupted i
 
 A missing or invalid cache tier blocks normal opening. Writethrough is not a backup, and cache metadata health does not guarantee data integrity.
 
-Origin-only recovery has been verified in isolated guests using a read-only filesystem check and mount after the hybrid mapping has been removed. There is no automatic cache-loss recovery command. Never attach an origin image separately while its hybrid mapping is active, and never write to an independently attached origin if the old cache may later be reused.
+Origin-only recovery has been verified in isolated guests and on the native USB pilot using a read-only filesystem check and mount after the hybrid mapping has been removed. The native test simulated cache absence after a clean close, verified the original data, then restored the cache and reopened successfully. There is no automatic cache-loss recovery command. Never attach an origin image separately while its hybrid mapping is active, and never write to an independently attached origin if the old cache may later be reused.
 
 Native USB tests have verified normal-user I/O, clean close/reopen and clean system reboot. Sudden power loss, actual HDD performance and physical SSD failure remain unverified.
