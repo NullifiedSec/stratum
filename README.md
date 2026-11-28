@@ -1,41 +1,55 @@
 # Stratum
 
-Experimental file-backed hybrid storage for Linux.
+Experimental hybrid storage for Linux using dm-cache.
 
-Stratum investigates using a small fast storage tier to accelerate a larger slow storage tier through Linux device-mapper caching. It uses existing Linux kernel caching rather than implementing a custom kernel cache.
+The idea is to use a small amount of SSD space to accelerate a much larger HDD volume without repartitioning either drive. Stratum uses the existing Linux device mapper to cache frequently accessed blocks across file-backed storage devices.
 
-**Status: research prototype. Not ready for installation on real data.** There is no native deployment CLI yet.
+> [!WARNING]
+> Stratum is currently a research prototype, not a finished storage utility. The experiments run inside isolated QEMU guests. Native deployment has not been tested. Do not use it with important data.
 
-## Architecture
+## How it works
 
-- Origin image on bulk storage (ext4 in the filesystem experiment).
-- Preallocated cache and metadata images on fast storage (Btrfs NOCOW in the experiment).
-- Direct-I/O loop devices feeding Linux dm-cache with SMQ and writethrough.
-- An ext4 filesystem on the resulting logical volume.
+- An origin image on bulk storage holds the actual data.
+- Separate cache and metadata images reside on fast storage.
+- Direct I/O loop devices expose the images as block devices.
+- dm-cache uses SMQ to manage block promotion and eviction.
+- Writethrough mode keeps writes on the origin as well.
+- An ext4 filesystem sits on top of the resulting logical volume.
 
-The experiments use isolated QEMU/KVM guests, with disposable regular files as virtual disks. The host's physical partitions are not passed to QEMU. The scripts are intended for a normal unprivileged Linux user.
+The filesystem experiment uses ext4 for the origin backing filesystem and Btrfs with NOCOW for the cache files. No physical partitions are passed through to the guest.
 
-## Evidence
+## Experiment results
 
 | Experiment | Result |
 | --- | --- |
-| Basic caching | Warm pass 256 reads in 9.56 ms vs 2.724 s simulated uncached |
-| Capacity pressure | 256 MiB cache: 74.95% final-pass hit rate, 3.44x completion speedup |
-| Block sizes | 32, 64, 256 KiB compared |
-| Sequential prefetch | No net benefit shown |
-| Guest restart | 2,048 subsequent cache hits, zero misses |
-| Interrupted guest | Flushed test write verified after guest termination and reopen |
-| Cache absent | Origin read succeeded; separate host-side read verified all 128 MiB |
-| File-backed filesystem | Direct I/O, clean e2fsck, matching recovered file SHA-256 |
-| Aging | 256 demotions and 512 total promotions across the run |
+| Basic caching | 256 reads in 9.56 ms with a warm cache vs 2.724 s without caching |
+| Cache capacity | 74.95% hit rate and 3.44x faster completion with a 256 MiB cache |
+| Block size | Tested 32, 64 and 256 KiB blocks |
+| Sequential prefetch | No net performance improvement |
+| Guest restart | 2,048 cache hits with zero misses after restart |
+| Interrupted guest | Flushed test write survived forced termination and reopening |
+| Cache removal | Origin remained readable and all 128 MiB matched the expected data |
+| File-backed filesystem | Direct I/O enabled, e2fsck passed and recovered file hash matched |
+| Cache eviction | 256 demotions and 512 total promotions |
 
-See [results](results/) for guest logs. These are single-run synthetic results, not physical HDD or gaming measurements. Both tiers reside on NVMe; slow I/O is modeled with dm-delay. A forced VM termination after a flushed write is not equivalent to a hardware power failure.
+The raw guest logs are available in [results](results/).
 
-## Reproducing the experiments
+These are synthetic benchmarks from individual runs. Both storage tiers are backed by NVMe and HDD latency is simulated using dm-delay. Actual HDD and gaming performance has not been measured. The interruption test was performed after a flushed write, not during a hardware power failure.
 
-The original harnesses are retained in [experiments](experiments/). Review source before execution. They depend on the running Arch-family kernel image and modules, initcpio BusyBox, QEMU/KVM, Python 3, GCC, cpio, zstd, kmod, device-mapper and (for the filesystem experiment) ext4/Btrfs utilities. Each run creates a new private lab directory under the user's home directory. Do not run as root.
+## Running the experiments
 
-From the repository root:
+The experiments were tested on an Arch-based Linux system running kernel 7.2.5-1-cachyos. Other distributions have not been tested.
+
+Requirements:
+
+- QEMU/KVM with access to /dev/kvm
+- Matching kernel image and modules
+- initcpio BusyBox
+- Python 3 and GCC
+- cpio, zstd, kmod and device-mapper
+- ext4 and Btrfs utilities for the filesystem experiment
+
+Run from the repository root as a regular user, not root. Each experiment creates a new private lab directory in your home directory using disposable backing files.
 
 ```sh
 python3 experiments/basic_cache.py
@@ -45,10 +59,14 @@ python3 experiments/migration_and_eviction.py
 python3 experiments/file_backed_filesystem.py
 ```
 
-The harnesses are research code, not a general-purpose installer. They have been run on a single Arch-family host (kernel 7.2.5-1-cachyos). Compatibility with other distributions is not established.
-
 ## Validation
 
-Run `bash scripts/validate.sh` locally to compile the benchmark sources, check Python syntax, and validate archived experiment evidence. GitHub Actions provides the same checks on manual dispatch only. Neither validation path executes the virtual-machine experiments.
+```sh
+./scripts/validate.sh
+```
 
-Reference: [Linux dm-cache documentation](https://docs.kernel.org/admin-guide/device-mapper/cache.html).
+This checks Python syntax, compiles the C benchmarks and verifies the archived experiment results. It does not run the VM experiments. The GitHub Actions workflow runs the same checks and is manually triggered.
+
+## Reference
+
+[Linux dm-cache documentation](https://docs.kernel.org/admin-guide/device-mapper/cache.html)
