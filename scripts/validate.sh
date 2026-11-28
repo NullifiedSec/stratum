@@ -71,4 +71,6 @@ for name in cli-crash-reopen cli-unsynced-reopen cli-cache-absent; do
     recovered=$(awk '/^RECOVERED / {print $2}' "results/$name.log")
     test "$expected" = "$recovered"
 done
+grep -qx LAB_SUCCESS results/physical-tiers.log
+test "$(grep -c '^RESULT .*verified=yes$' results/physical-tiers.log)" -eq 17
 echo "Local validation passed."

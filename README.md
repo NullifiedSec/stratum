@@ -67,10 +67,11 @@ The filesystem experiment uses ext4 for the origin backing filesystem and Btrfs 
 | Complete CLI | Initial format, automatic mounting, cache statistics, refusal of unsafe paths and foreign mounts, preserved file hash |
 | Capacity reservation | Allocated origin blocks retained after formatting and trimming |
 | CLI fault injection | Seven guest boots, three forced terminations, allocation rollback, filesystem ENOSPC, missing cache, sparse backing file and corrupt metadata rejection |
+| Physical USB and NVMe | 73.3x faster median warm-cache random reads, 100% hits across four warm passes; full-volume scan 4.3% slower than bare USB |
 
 The raw guest logs are available in [results](results/).
 
-These are synthetic benchmarks from individual runs. Both storage tiers are backed by NVMe and HDD latency is simulated using dm-delay. Actual HDD and gaming performance has not been measured. The CLI fault tests also interrupt initialization and an unsynced workload. Previously committed data is checked after reopening. The tests do not guarantee persistence of unsynced writes or simulate physical drive power loss. Origin-only recovery was tested with the cache disk absent, using a read-only filesystem check and mount. There is no automatic cache-loss recovery command.
+The earlier performance experiments use NVMe-backed virtual disks and simulated HDD latency. The physical USB experiment uses a SanDisk Cruzer Blade connected at USB 2.0 and an internal NVMe SSD, with regular backing files and no simulated delay. Actual HDD and gaming performance has not been measured. The CLI fault tests also interrupt initialization and an unsynced workload. Previously committed data is checked after reopening. The tests do not guarantee persistence of unsynced writes or simulate physical drive power loss. Origin-only recovery was tested with the cache disk absent, using a read-only filesystem check and mount. There is no automatic cache-loss recovery command.
 
 ## Running the experiments
 
@@ -100,6 +101,14 @@ python3 experiments/cli_cross_process.py # Requires the built CLI
 python3 experiments/cli_complete.py      # Requires the built CLI
 python3 experiments/cli_faults.py        # Requires the built CLI
 ```
+
+For the physical USB experiment, provide an existing writable directory on a mounted removable USB filesystem:
+
+```sh
+python3 experiments/physical_tiers.py /path/to/usb
+```
+
+This creates a new 128 MiB test image on the USB and separate cache, metadata and reference images on the host filesystem. It does not format or pass through a physical drive. The measured working set is 8 MiB with a 32 MiB cache. Results are specific to this workload and are not an HDD or game benchmark.
 
 ## Validation
 

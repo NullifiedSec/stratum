@@ -1,0 +1,29 @@
+[    0.046663] virt/tdx: TDX not supported by the host platform
+RESULT seed /dev/vda seconds=15.321949 verified=yes
+RESULT seed /dev/vdd seconds=0.322955 verified=yes
+CONFIG usb
+RESULT A /dev/vda ops=2048 seconds=1.781953 p50_ms=5.9546 p95_ms=18.4573 p99_ms=33.9807 max_ms=68.2956 verified=yes
+RESULT A /dev/vda ops=2048 seconds=1.576253 p50_ms=4.9042 p95_ms=12.1563 p99_ms=21.8801 max_ms=119.9593 verified=yes
+RESULT A /dev/vda ops=2048 seconds=1.576177 p50_ms=4.8134 p95_ms=12.3965 p99_ms=23.3996 max_ms=70.9503 verified=yes
+RESULT scan /dev/vda ops=1024 seconds=6.226441 p50_ms=43.2941 p95_ms=88.8064 p99_ms=107.6654 max_ms=132.8874 verified=yes
+CONFIG ssd
+RESULT A /dev/vdd ops=2048 seconds=0.033593 p50_ms=0.0838 p95_ms=0.1232 p99_ms=0.2273 max_ms=9.2215 verified=yes
+RESULT A /dev/vdd ops=2048 seconds=0.023356 p50_ms=0.0827 p95_ms=0.1003 p99_ms=0.1306 max_ms=0.2854 verified=yes
+RESULT A /dev/vdd ops=2048 seconds=0.020811 p50_ms=0.0739 p95_ms=0.0929 p99_ms=0.1092 max_ms=0.2601 verified=yes
+RESULT scan /dev/vdd ops=1024 seconds=0.070434 p50_ms=0.3959 p95_ms=0.5581 p99_ms=0.6847 max_ms=0.9433 verified=yes
+CONFIG hybrid
+RESULT A /dev/mapper/hybrid ops=2048 seconds=1.427402 p50_ms=4.1134 p95_ms=14.6213 p99_ms=52.7345 max_ms=145.6828 verified=yes
+0 262144 cache 8 7/4096 512 32/128 699 1349 0 0 0 31 0 2 writethrough no_discard_passdown 2 migration_threshold 2048 smq 0 rw -
+RESULT A /dev/mapper/hybrid ops=2048 seconds=0.021076 p50_ms=0.0712 p95_ms=0.0983 p99_ms=0.1773 max_ms=0.3460 verified=yes
+0 262144 cache 8 7/4096 512 32/128 2747 1349 0 0 0 32 0 2 writethrough no_discard_passdown 2 migration_threshold 2048 smq 0 rw -
+RESULT A /dev/mapper/hybrid ops=2048 seconds=0.021825 p50_ms=0.0750 p95_ms=0.1058 p99_ms=0.1424 max_ms=0.2752 verified=yes
+0 262144 cache 8 7/4096 512 32/128 4795 1349 0 0 0 32 0 2 writethrough no_discard_passdown 2 migration_threshold 2048 smq 0 rw -
+RESULT A /dev/mapper/hybrid ops=2048 seconds=0.021161 p50_ms=0.0742 p95_ms=0.0965 p99_ms=0.1190 max_ms=0.2888 verified=yes
+0 262144 cache 8 7/4096 512 32/128 6843 1349 0 0 0 32 0 2 writethrough no_discard_passdown 2 migration_threshold 2048 smq 0 rw -
+RESULT A /dev/mapper/hybrid ops=2048 seconds=0.022035 p50_ms=0.0769 p95_ms=0.1012 p99_ms=0.1258 max_ms=0.2387 verified=yes
+0 262144 cache 8 7/4096 512 32/128 8891 1349 0 0 0 32 0 2 writethrough no_discard_passdown 2 migration_threshold 2048 smq 0 rw -
+RESULT scan /dev/mapper/hybrid ops=1024 seconds=6.495281 p50_ms=43.6328 p95_ms=106.8405 p99_ms=148.5940 max_ms=183.3512 verified=yes
+0 262144 cache 8 7/4096 512 89/128 8956 2308 0 0 0 89 0 2 writethrough no_discard_passdown 2 migration_threshold 2048 smq 0 rw -
+RESULT scan /dev/vda ops=1024 seconds=6.145356 p50_ms=40.4282 p95_ms=101.4893 p99_ms=143.5479 max_ms=258.9035 verified=yes
+LAB_SUCCESS
+[   41.919739] reboot: Power down
