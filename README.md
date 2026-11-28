@@ -68,6 +68,7 @@ The filesystem experiment uses ext4 for the origin backing filesystem and Btrfs 
 | Capacity reservation | Allocated origin blocks retained after formatting and trimming |
 | CLI fault injection | Seven guest boots, three forced terminations, allocation rollback, filesystem ENOSPC, missing cache, sparse backing file and corrupt metadata rejection |
 | Physical USB and NVMe | 73.3x faster median warm-cache random reads, 100% hits across four warm passes; full-volume scan 4.3% slower than bare USB |
+| Physical cache pressure | 1.18x overall read throughput, 3.56x faster original-region revisit, 26.48% cumulative hit rate, no evictions during the short run; all writes and the full origin verified |
 
 The raw guest logs are available in [results](results/).
 
@@ -109,6 +110,12 @@ python3 experiments/physical_tiers.py /path/to/usb
 ```
 
 This creates a new 128 MiB test image on the USB and separate cache, metadata and reference images on the host filesystem. It does not format or pass through a physical drive. The measured working set is 8 MiB with a 32 MiB cache. Results are specific to this workload and are not an HDD or game benchmark.
+
+```sh
+python3 experiments/physical_pressure.py /path/to/usb
+```
+
+The pressure experiment uses a 256 MiB origin and 32 MiB cache, with 70% localized requests in shifting 16 MiB regions and 30% requests distributed across the origin. It compares seven identical passes on USB, NVMe and the hybrid device, then writes 128 distinct 4 KiB blocks and verifies the entire origin before and after removing the mapping. This is a short test, not proof of sustained eviction performance.
 
 ## Validation
 

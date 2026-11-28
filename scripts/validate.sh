@@ -73,4 +73,9 @@ for name in cli-crash-reopen cli-unsynced-reopen cli-cache-absent; do
 done
 grep -qx LAB_SUCCESS results/physical-tiers.log
 test "$(grep -c '^RESULT .*verified=yes$' results/physical-tiers.log)" -eq 17
+grep -qx LAB_SUCCESS results/physical-pressure.log
+grep -qx ORIGIN_WRITE_OK results/physical-pressure.log
+test "$(grep -c '^RESULT .*verified=yes$' results/physical-pressure.log)" -eq 26
+grep -q '^RESULT verify /dev/mapper/hybrid .*verified=yes$' results/physical-pressure.log
+grep -q '^RESULT verify /dev/vda .*verified=yes$' results/physical-pressure.log
 echo "Local validation passed."
