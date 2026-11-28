@@ -20,7 +20,7 @@ public:
     static std::string status(const std::filesystem::path& origin,
                               const std::filesystem::path& cache,
                               const std::filesystem::path& metadata,
-                              const std::string& identity, bool remove = false);
+                              const std::string& identity, bool remove = false, bool telemetry = false);
     ~StorageSession();
     StorageSession(const StorageSession&) = delete;
     StorageSession& operator=(const StorageSession&) = delete;

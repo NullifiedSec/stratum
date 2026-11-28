@@ -311,7 +311,7 @@ std::string target_params(DmBuffer& b, std::uint64_t sectors) {
 std::string StorageSession::status(const std::filesystem::path& origin,
                                    const std::filesystem::path& cache,
                                    const std::filesystem::path& metadata,
-                                   const std::string& identity, bool remove) {
+                                   const std::string& identity, bool remove, bool telemetry) {
     if (identity.size() != 32 ||
         identity.find_first_not_of("0123456789abcdef") != std::string::npos)
         throw std::runtime_error("Invalid volume identity");
@@ -352,7 +352,39 @@ std::string StorageSession::status(const std::filesystem::path& origin,
     if (lstat(node.c_str(), &st) || !S_ISBLK(st.st_mode) ||
         st.st_rdev != static_cast<dev_t>(table.header()->dev))
         throw std::runtime_error("Mapping node identity mismatch");
-    return "Open: " + node;
+    std::string result = "Open: " + node;
+    if (telemetry) {
+        DmBuffer stats(uuid);
+        stats.header()->flags = DM_NOFLUSH_FLAG;
+        if (ioctl(control.get(), DM_TABLE_STATUS, stats.header())) fail("Read cache statistics");
+        std::istringstream data(target_params(stats, a.size / 512));
+        std::uint64_t meta_block{}, data_block{}, hits{}, misses{}, writes{}, write_misses{},
+                      demotions{}, promotions{}, dirty{};
+        std::string meta_usage, usage;
+        if (!(data >> meta_block >> meta_usage >> data_block >> usage >> hits >> misses >>
+              writes >> write_misses >> demotions >> promotions >> dirty)) {
+            result += "\nCache health: unavailable (kernel reported an unexpected status)";
+            return result;
+        }
+        std::string previous, last, token;
+        while (data >> token) {
+            previous = last;
+            last = token;
+        }
+        const auto health = previous == "rw" && last == "-" ? "rw (no needs_check flag)" : "check kernel status";
+        std::ostringstream out;
+        out << "\nCache blocks: " << usage
+            << "\nRead hits: " << hits << "\nRead misses: " << misses
+            << "\nRead hit rate: ";
+        const long double total = static_cast<long double>(hits) + misses;
+        if (total) out << static_cast<double>(100 * static_cast<long double>(hits) / total) << '%';
+        else out << "n/a";
+        out << "\nWrite hits: " << writes << "\nWrite misses: " << write_misses
+            << "\nPromotions: " << promotions << "\nDemotions: " << demotions
+            << "\nDirty blocks: " << dirty << "\nCache health: " << health;
+        result += out.str();
+    }
+    return result;
 }
 
 StorageSession::~StorageSession() = default;

@@ -48,6 +48,11 @@ class CliTest(unittest.TestCase):
                 result = self.run_cli(command, tmp)
                 self.assertEqual(result.returncode, 2)
                 self.assertIn("isolated test guest", result.stderr)
+            for args in [("create", tmp, tmp, "2G", "1G"),
+                         ("create", tmp, tmp, "2G", "1G", "--prepare-only")]:
+                result = self.run_cli(*args)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("isolated test guest", result.stderr)
             self.assertEqual(list(Path(tmp).iterdir()), [])
 
     def test_missing_directory(self):

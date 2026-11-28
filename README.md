@@ -5,7 +5,7 @@ Experimental hybrid storage for Linux using dm-cache.
 The idea is to use a small amount of SSD space to accelerate a much larger HDD volume without repartitioning either drive. Stratum uses the existing Linux device mapper to cache frequently accessed blocks across file-backed storage devices.
 
 > [!WARNING]
-> Stratum is currently a research prototype. The native CLI can plan storage layouts and allocate backing files. Opening and closing volumes is restricted to the isolated test guest. Do not use it with important data.
+> Stratum is currently a research prototype. Only read-only planning is available on the host. Volume creation, formatting, mounting and lifecycle commands are restricted to the isolated test guest. Do not use it with important data.
 
 ## CLI
 
@@ -23,25 +23,18 @@ The plan checks available space, backing filesystem types, directory access, req
 
 Planning does not allocate files, load modules or create storage mappings. Different filesystems alone do not prove that the paths are on different physical devices.
 
-To allocate new backing files with the same layout:
+The complete lifecycle can be exercised inside the disposable test guest:
 
 ```sh
-./build/cli/stratum create /mnt/media ~/cache 200G 20G
-```
-
-This allocates the requested space in new `stratum-origin` and `stratum-cache` directories. It refuses existing directories, sets NOCOW on Btrfs backing files before allocation and saves the layout in `volume.conf`. It does not format the files or attach any loop devices.
-
-Provisioning has been tested inside QEMU with disposable ext4 and Btrfs disks. An interrupted process can leave partial files behind. Do not manually attach them as a volume.
-
-The lifecycle experiment uses three additional commands inside the test guest:
-
-```sh
-stratum open /bulk/stratum-origin
+stratum create /bulk /fast 128M 16M
 stratum status /bulk/stratum-origin
 stratum close /bulk/stratum-origin
+stratum open /bulk/stratum-origin
 ```
 
-The commands verify the volume configuration, backing file identities and live mapping. Closing refuses a busy mapping. Opening does not format the volume. Existing version 1 configurations are not supported by the lifecycle commands.
+Create allocates new backing files, initializes dm-cache, formats a new ext4 filesystem and mounts it at `/bulk/stratum-origin/data`. It refuses existing volume directories. Open never formats a volume. Status reports the cache utilization, read and write counters, hit rate, dirty blocks and mount state. Close refuses busy filesystems and unrelated mounts.
+
+The lifecycle commands require root-owned storage paths with no group or world writable ancestors. They remain restricted to the test guest. The current configuration format for complete volumes is version 3. An interrupted initialization can leave partial files behind and requires manual investigation. Do not manually attach those files as a volume.
 
 ## How it works
 
@@ -70,6 +63,7 @@ The filesystem experiment uses ext4 for the origin backing filesystem and Btrfs 
 | CLI provisioning | Exclusive allocation, collision rollback and matching recovered file hash |
 | C++ storage lifecycle | Direct kernel loop and device-mapper ioctls, busy-close rejection, invalid metadata rollback and verified reopening |
 | Cross-process lifecycle | Duplicate open protection, backing file identity checks, clean close and verified reopening |
+| Complete CLI | Initial format, automatic mounting, cache statistics, refusal of unsafe paths and foreign mounts, preserved file hash |
 
 The raw guest logs are available in [results](results/).
 
@@ -87,6 +81,7 @@ Requirements:
 - Python 3 and GCC
 - cpio, zstd, kmod and device-mapper
 - ext4 and Btrfs utilities for the filesystem experiment
+- getfattr and setfattr for the complete CLI experiment
 
 Run from the repository root as a regular user, not root. Each experiment creates a new private lab directory in your home directory using disposable backing files.
 
@@ -99,6 +94,7 @@ python3 experiments/file_backed_filesystem.py
 python3 experiments/cli_provisioning.py  # Requires the built CLI
 python3 experiments/cli_lifecycle.py    # Requires the built test binaries
 python3 experiments/cli_cross_process.py # Requires the built CLI
+python3 experiments/cli_complete.py      # Requires the built CLI
 ```
 
 ## Validation

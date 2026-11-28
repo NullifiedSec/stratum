@@ -1,0 +1,98 @@
+[    0.043285] virt/tdx: TDX not supported by the host platform
+Stratum volume preparation
+
+Origin: /bulk/unsafe (ext2/3/4)
+  Available: 1.78 GiB
+  Required with reserve: 1.12 GiB
+Cache: /fast (btrfs)
+  Available: 1.78 GiB
+  Required with reserve: 1.14 GiB
+
+Metadata allowance: 128 MiB
+Cache block: 256 KiB
+Mode: writethrough / SMQ
+
+Btrfs cache files will need NOCOW before allocation.
+
+Preliminary checks passed.
+Error: Privileged paths require root-owned, non-writable ancestors: /bulk/unsafe
+PRIVILEGE_PATH_OK
+Stratum volume preparation
+
+Origin: /bulk (ext2/3/4)
+  Available: 1.78 GiB
+  Required with reserve: 1.12 GiB
+Cache: /fast (btrfs)
+  Available: 1.78 GiB
+  Required with reserve: 1.14 GiB
+
+Metadata allowance: 128 MiB
+Cache block: 256 KiB
+Mode: writethrough / SMQ
+
+Btrfs cache files will need NOCOW before allocation.
+
+Preliminary checks passed.
+Prepared: /bulk/stratum-origin
+Cache: /fast/stratum-cache
+Backing files allocated. Volume is not formatted or activated.
+Open: /bulk/stratum-origin/data
+8+0 records in
+8+0 records out
+8388608 bytes (8.0MB) copied, 0.024235 seconds, 330.1MB/s
+Stratum volume preparation
+
+Origin: /bulk (ext2/3/4)
+  Available: 1.76 GiB
+  Required with reserve: 1.12 GiB
+Cache: /fast (btrfs)
+  Available: 1.64 GiB
+  Required with reserve: 1.14 GiB
+
+Metadata allowance: 128 MiB
+Cache block: 256 KiB
+Mode: writethrough / SMQ
+
+Btrfs cache files will need NOCOW before allocation.
+
+Preliminary checks passed.
+Error: Create directory stratum-origin: File exists
+CREATE_OK
+Open: /dev/dm-0
+Cache blocks: 41/64
+Read hits: 200
+Read misses: 77
+Read hit rate: 72.2022%
+Write hits: 133
+Write misses: 89
+Promotions: 41
+Demotions: 0
+Dirty blocks: 0
+Cache health: rw (no needs_check flag)
+Filesystem: mounted
+Data: /bulk/stratum-origin/data
+Cache health: rw (no needs_check flag)
+STATISTICS_OK
+Error: Close filesystem (busy): Device or resource busy
+BUSY_CLOSE_OK
+CLEAN_CLOSE_OK
+Error: Data directory is not empty
+MOUNTPOINT_OK
+getfattr: Removing leading '/' from absolute path names
+Error: Volume initialization incomplete; automatic formatting refused
+NO_REFORMAT_OK
+Error: Data path contains an unrelated mount
+FOREIGN_MOUNT_OK
+REOPEN_OK
+e2fsck 1.47.4 (6-Mar-2025)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+/dev/loop0: 13/32768 files (0.0% non-contiguous), 22203/131072 blocks
+[    1.972062] EXT4-fs (loop0): write access unavailable, skipping orphan cleanup
+EXPECTED 4d986165ead5530237fccccca05810780d92b2080be46da1314535708cc3340d
+RECOVERED 4d986165ead5530237fccccca05810780d92b2080be46da1314535708cc3340d
+LAB_SUCCESS
+[    2.070409] reboot: Power down

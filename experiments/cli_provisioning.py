@@ -7,9 +7,11 @@ exec(compile(prefix,str(fs_script),'exec'))
 cli=fs_script.parent.parent/'build'/'cli'/'stratum'
 if not cli.is_file(): sys.exit('Build the C++ CLI first')
 binary(cli,'/usr/bin/stratum')
-for tool in ['stat','lsattr','grep','rm','rmdir']:
+for tool in ['stat','lsattr','grep','rm','rmdir','chmod','chown']:
  binary(shutil.which(tool),'/usr/bin/'+tool)
 init+=r'''
+chown 0:0 /
+chmod 755 /
 insmod /modules/loop.ko
 test "$(cat /sys/block/vda/size)" = 4194304
 test "$(cat /sys/block/vdb/size)" = 4194304
@@ -19,13 +21,13 @@ fsctl attach ext4 /dev/vda /bulk
 fsctl attach btrfs /dev/vdb /fast
 mkdir /fast/stratum-cache
 echo sentinel >/fast/stratum-cache/existing
-if stratum create /bulk /fast 128M 16M; then echo unexpected_success; exit 1; fi
+if stratum create /bulk /fast 128M 16M --prepare-only; then echo unexpected_success; exit 1; fi
 test ! -e /bulk/stratum-origin
 test "$(cat /fast/stratum-cache/existing)" = sentinel
 rm /fast/stratum-cache/existing
 rmdir /fast/stratum-cache
 echo ROLLBACK_OK
-stratum create /bulk /fast 128M 16M
+stratum create /bulk /fast 128M 16M --prepare-only
 test "$(stat -c %s /bulk/stratum-origin/origin.img)" = 134217728
 test "$(stat -c %s /fast/stratum-cache/cache.img)" = 16777216
 test "$(stat -c %s /fast/stratum-cache/metadata.img)" = 134217728
@@ -34,7 +36,7 @@ grep -qx state=prepared /bulk/stratum-origin/volume.conf
 lsattr /fast/stratum-cache/cache.img /fast/stratum-cache/metadata.img
 lsattr /fast/stratum-cache/cache.img | grep -q C
 lsattr /fast/stratum-cache/metadata.img | grep -q C
-if stratum create /bulk /fast 128M 16M; then echo unexpected_success; exit 1; fi
+if stratum create /bulk /fast 128M 16M --prepare-only; then echo unexpected_success; exit 1; fi
 echo COLLISION_OK
 origin=$(losetup --find --show --direct-io=on /bulk/stratum-origin/origin.img)
 cache=$(losetup --find --show --direct-io=on /fast/stratum-cache/cache.img)
@@ -68,4 +70,5 @@ poweroff -f
 suffix=fs_script.read_text().split("(root/'init').write_text",1)[1]
 suffix="(root/'init').write_text"+suffix
 suffix=suffix.replace("256<<20","2048<<20")
+suffix=suffix.replace("panic=-1", "panic=-1 stratum.lifecycle_test=1")
 exec(compile(suffix,str(fs_script),'exec'))

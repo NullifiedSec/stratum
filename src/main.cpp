@@ -136,7 +136,8 @@ void show(const char* name, const Location& location, Bytes required) {
     std::cout << '\n';
 }
 
-int plan(char** argv, bool create = false) {
+int plan(char** argv, bool create = false, bool prepare_only = false) {
+    if (create) require_guest();
     const auto origin_size = size_of(argv[4]);
     const auto cache_size = size_of(argv[5]);
     if (cache_size >= origin_size)
@@ -174,8 +175,12 @@ int plan(char** argv, bool create = false) {
     for (const char* module : {"dm_cache", "dm_cache_smq", "loop"})
         if (!module_known(module)) fail(std::string("Kernel support not detected: ") + module);
     std::cout << (ready ? "\nPreliminary checks passed.\n" : "\nPlan blocked.\n");
-    if (create && ready) provision(origin.path, cache.path, origin_size, cache_size);
-    else std::cout << "No files or storage mappings were created.\n";
+    if (create && ready) {
+        verify_privileged_directory(origin.path);
+        verify_privileged_directory(cache.path);
+        provision(origin.path, cache.path, origin_size, cache_size, !prepare_only);
+        if (!prepare_only) return volume_command("initialize", (origin.path / "stratum-origin").c_str());
+    } else std::cout << "No files or storage mappings were created.\n";
     return ready ? 0 : 1;
 }
 
@@ -184,11 +189,14 @@ void help() {
               << "Usage:\n"
               << "  stratum plan   <origin-dir> <cache-dir> <origin-size> <cache-size>\n"
               << "  stratum create <origin-dir> <cache-dir> <origin-size> <cache-size>\n"
+              << "  stratum open   <volume-dir>\n"
+              << "  stratum status <volume-dir>\n"
+              << "  stratum close  <volume-dir>\n"
               << "  stratum --help\n\n"
               << "Example:\n"
               << "  stratum plan /mnt/media ~/cache 200G 20G\n\n"
               << "Sizes use binary M (MiB) or G (GiB).\n"
-              << "Plan checks capacity. Create allocates new backing files only.\n";
+              << "Plan checks capacity without writing. Storage changes are guest-test only.\n";
 }
 
 int main(int argc, char** argv) {
@@ -196,6 +204,8 @@ int main(int argc, char** argv) {
         if (argc == 1 || (argc == 2 && std::string_view(argv[1]) == "--help")) { help(); return 0; }
         if (argc == 6 && std::string_view(argv[1]) == "plan") return plan(argv);
         if (argc == 6 && std::string_view(argv[1]) == "create") return plan(argv, true);
+        if (argc == 7 && std::string_view(argv[1]) == "create" &&
+            std::string_view(argv[6]) == "--prepare-only") return plan(argv, true, true);
         if (argc == 3) {
             const std::string_view command(argv[1]);
             if (command == "open" || command == "close" || command == "status")

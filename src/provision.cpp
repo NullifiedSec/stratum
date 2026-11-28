@@ -98,6 +98,7 @@ class VolumeDir {
     bool created_[3] = {};
     static constexpr const char* files_[] = {"origin.img", "cache.img", "metadata.img"};
     bool manifest_ = false;
+    bool data_ = false;
 
     static Fd make(int parent, const char* name) {
         if (mkdirat(parent, name, 0700)) fail(std::string("Create directory ") + name);
@@ -117,6 +118,7 @@ public:
         if (keep_) return;
         bool failed = false;
         if (manifest_ && unlinkat(fd_.get(), "volume.conf", 0)) failed = true;
+        if (data_ && unlinkat(fd_.get(), "data", AT_REMOVEDIR)) failed = true;
         for (unsigned i = 0; i < 3; ++i)
             if (created_[i] && unlinkat(fd_.get(), files_[i], 0)) failed = true;
         if (unlinkat(parent_, name_, AT_REMOVEDIR)) failed = true;
@@ -149,6 +151,10 @@ public:
             throw std::runtime_error("Backing file size mismatch");
         sync_fd(file.get());
     }
+    void data_directory() {
+        if (mkdirat(fd_.get(), "data", 0700)) fail("Create data directory");
+        data_ = true;
+    }
     void manifest(const std::string& data) {
         int raw = openat(fd_.get(), "volume.conf", O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600);
         if (raw < 0) fail("Create volume configuration");
@@ -169,7 +175,7 @@ public:
 }
 
 void provision(const std::filesystem::path& origin, const std::filesystem::path& cache,
-               Bytes origin_size, Bytes cache_size) {
+               Bytes origin_size, Bytes cache_size, bool filesystem) {
     if (cache_size == 0 || origin_size <= cache_size || cache_size > 32 * GiB ||
         origin_size > static_cast<Bytes>(std::numeric_limits<off_t>::max()))
         throw std::runtime_error("Invalid provisioning sizes");
@@ -189,7 +195,8 @@ void provision(const std::filesystem::path& origin, const std::filesystem::path&
     cache_dir.allocate(1, cache_size, fast.fs.f_type == BTRFS_SUPER_MAGIC, id);
     cache_dir.allocate(2, metadata, fast.fs.f_type == BTRFS_SUPER_MAGIC, id);
     cache_dir.sync();
-    origin_dir.manifest("version=2\nstate=prepared\nid=" + id +
+    if (filesystem) origin_dir.data_directory();
+    origin_dir.manifest(std::string(filesystem ? "version=3\n" : "version=2\n") + "state=prepared\nid=" + id +
         "\norigin_bytes=" + std::to_string(origin_size) +
         "\ncache_bytes=" + std::to_string(cache_size) + "\nmetadata_bytes=" + std::to_string(metadata) +
         "\ncache_directory=" + (cache / "stratum-cache").string() + "\n");

@@ -1,6 +1,7 @@
 #include "volume_commands.hpp"
 #include "storage_session.hpp"
 
+#include <algorithm>
 #include <array>
 #include <cerrno>
 #include <charconv>
@@ -13,52 +14,67 @@
 #include <stdexcept>
 #include <string>
 #include <sys/file.h>
+#include <sys/mount.h>
 #include <sys/stat.h>
+#include <sys/sysmacros.h>
+#include <sys/wait.h>
 #include <sys/xattr.h>
 #include <system_error>
 #include <unistd.h>
 
 namespace {
 namespace fs = std::filesystem;
+[[noreturn]] void fail(const char* operation) {
+    throw std::system_error(errno, std::generic_category(), operation);
+}
+
+class Fd {
+    int fd_;
+public:
+    explicit Fd(int fd) : fd_(fd) { if (fd < 0) fail("Open file"); }
+    ~Fd() { close(fd_); }
+    Fd(const Fd&) = delete;
+    Fd& operator=(const Fd&) = delete;
+    int get() const { return fd_; }
+};
 
 class LockedFile {
-    int fd_;
+    Fd fd_;
 public:
     explicit LockedFile(const fs::path& path)
         : fd_(open(path.c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK)) {
-        if (fd_ < 0) throw std::system_error(errno, std::generic_category(), "Open volume configuration");
         struct stat st {};
-        if (fstat(fd_, &st) || !S_ISREG(st.st_mode) || st.st_nlink != 1 ||
+        if (fstat(fd_.get(), &st) || !S_ISREG(st.st_mode) || st.st_nlink != 1 ||
             st.st_uid != 0 || (st.st_mode & 077) || st.st_size <= 0 || st.st_size > 8192 ||
-            flock(fd_, LOCK_EX | LOCK_NB)) {
-            close(fd_);
+            flock(fd_.get(), LOCK_EX | LOCK_NB))
             throw std::runtime_error("Invalid or busy volume configuration");
-        }
     }
-    ~LockedFile() { close(fd_); }
-    LockedFile(const LockedFile&) = delete;
-    LockedFile& operator=(const LockedFile&) = delete;
     std::string read_all() const {
-        std::array<char, 8193> buf{};
+        std::array<char, 4096> buf{};
         std::string result;
         for (;;) {
-            const auto n = read(fd_, buf.data(), buf.size());
+            const auto n = read(fd_.get(), buf.data(), buf.size());
             if (n < 0 && errno == EINTR) continue;
-            if (n < 0) throw std::system_error(errno, std::generic_category(), "Read volume configuration");
+            if (n < 0) fail("Read volume configuration");
             if (!n) return result;
             result.append(buf.data(), static_cast<std::size_t>(n));
             if (result.size() > 8192) throw std::runtime_error("Volume configuration too large");
         }
     }
+    bool formatted(const std::string& id) const {
+        std::array<char, 64> actual{};
+        const auto n = fgetxattr(fd_.get(), "user.stratum.formatted", actual.data(), actual.size());
+        if (n < 0 && errno == ENODATA) return false;
+        if (n < 0) fail("Read format marker");
+        if (std::string_view(actual.data(), static_cast<std::size_t>(n)) != id)
+            throw std::runtime_error("Invalid format marker");
+        return true;
+    }
+    void record_format(const std::string& id) {
+        if (fsetxattr(fd_.get(), "user.stratum.formatted", id.data(), id.size(), XATTR_CREATE) ||
+            fsync(fd_.get())) fail("Persist format marker");
+    }
 };
-
-bool guest_enabled() {
-    if (geteuid() != 0) return false;
-    std::ifstream input("/proc/cmdline");
-    std::string token;
-    while (input >> token) if (token == "stratum.lifecycle_test=1") return true;
-    return false;
-}
 
 std::uint64_t size_value(const std::string& input) {
     std::uint64_t n{};
@@ -69,31 +85,149 @@ std::uint64_t size_value(const std::string& input) {
 }
 
 void check_directory(const fs::path& path) {
+    verify_privileged_directory(path);
     struct stat st {};
-    if (lstat(path.c_str(), &st) || !S_ISDIR(st.st_mode) || st.st_uid != 0 ||
-        (st.st_mode & 077) || fs::canonical(path) != path)
+    if (lstat(path.c_str(), &st) || (st.st_mode & 077))
         throw std::runtime_error("Expected a private, root-owned volume directory");
 }
 
 void check_file(const fs::path& path, std::uint64_t expected_size, const std::string& id) {
+    Fd fd(open(path.c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK));
     struct stat st {};
-    if (lstat(path.c_str(), &st) || !S_ISREG(st.st_mode) || st.st_nlink != 1 ||
+    if (fstat(fd.get(), &st) || !S_ISREG(st.st_mode) || st.st_nlink != 1 ||
         st.st_uid != 0 || (st.st_mode & 077) || st.st_size <= 0 ||
         static_cast<std::uint64_t>(st.st_size) != expected_size)
         throw std::runtime_error("Backing file missing, unsafe or incorrectly sized: " + path.string());
     const auto expected = id + ":" + path.filename().string();
     std::array<char, 128> actual{};
-    const auto n = lgetxattr(path.c_str(), "user.stratum.identity", actual.data(), actual.size());
+    const auto n = fgetxattr(fd.get(), "user.stratum.identity", actual.data(), actual.size());
     if (n < 0 || std::string_view(actual.data(), static_cast<std::size_t>(n)) != expected)
         throw std::runtime_error("Backing file volume identity mismatch: " + path.string());
 }
+
+std::string mountinfo_path(const fs::path& path) {
+    std::string result;
+    for (char ch : path.string()) {
+        if (ch == ' ') result += "\\040";
+        else if (ch == '\\') result += "\\134";
+        else result += ch;
+    }
+    return result;
+}
+
+// Only the exact managed ext4 mount is eligible for unmounting.
+bool mounted_at(const fs::path& target, const fs::path& device = {}) {
+    std::ifstream input("/proc/self/mountinfo");
+    if (!input) throw std::runtime_error("Cannot inspect mount table");
+    const auto expected = mountinfo_path(target);
+    unsigned matches = 0;
+    struct stat block {};
+    if (!device.empty() && (lstat(device.c_str(), &block) || !S_ISBLK(block.st_mode)))
+        throw std::runtime_error("Invalid mapped block device");
+    std::string line;
+    while (std::getline(input, line)) {
+        std::istringstream fields(line);
+        std::string id, parent, dev, root, point, options, token, type;
+        if (!(fields >> id >> parent >> dev >> root >> point >> options))
+            throw std::runtime_error("Invalid mount table entry");
+        if (point != expected) continue;
+        ++matches;
+        while (fields >> token && token != "-") {}
+        if (!(fields >> type) || device.empty() || root != "/" || type != "ext4" ||
+            dev != std::to_string(major(block.st_rdev)) + ":" + std::to_string(minor(block.st_rdev)))
+            throw std::runtime_error("Data path contains an unrelated mount");
+    }
+    if (input.bad() || matches > 1) throw std::runtime_error("Ambiguous mount table");
+    return matches == 1;
+}
+
+void verify_mountpoint(const fs::path& target) {
+    check_directory(target);
+    if (!fs::is_empty(target)) throw std::runtime_error("Data directory is not empty");
+}
+
+std::string filesystem_uuid(const std::string& id) {
+    return id.substr(0,8) + "-" + id.substr(8,4) + "-" + id.substr(12,4) + "-" +
+           id.substr(16,4) + "-" + id.substr(20,12);
+}
+
+void verify_filesystem(const fs::path& device, const std::string& id, bool flush = false) {
+    Fd fd(open(device.c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW));
+    struct stat st {};
+    if (fstat(fd.get(), &st) || !S_ISBLK(st.st_mode)) throw std::runtime_error("Invalid filesystem device");
+    std::array<unsigned char, 1024> sb{};
+    ssize_t n;
+    do { n = pread(fd.get(), sb.data(), sb.size(), 1024); } while (n < 0 && errno == EINTR);
+    if (n != static_cast<ssize_t>(sb.size()) || sb[56] != 0x53 || sb[57] != 0xef)
+        throw std::runtime_error("Expected an initialized ext4 filesystem");
+    constexpr char hex[] = "0123456789abcdef";
+    std::string actual;
+    for (unsigned i = 104; i < 120; ++i) { actual += hex[sb[i] >> 4]; actual += hex[sb[i] & 15]; }
+    if (actual != id) throw std::runtime_error("Filesystem UUID does not match the volume");
+    if (flush && fsync(fd.get())) fail("Flush formatted filesystem");
+}
+
+void format_new(const fs::path& device, const std::string& id) {
+    // No force flag, no PATH lookup, no shell and no inherited environment.
+    const auto uuid = filesystem_uuid(id);
+    struct stat st {};
+    if (lstat("/usr/bin/mkfs.ext4", &st) || !S_ISREG(st.st_mode) || st.st_uid != 0 || (st.st_mode & 022))
+        throw std::runtime_error("Trusted /usr/bin/mkfs.ext4 is unavailable");
+    const pid_t pid = fork();
+    if (pid < 0) fail("Start filesystem formatter");
+    if (pid == 0) {
+        char tool[] = "/usr/bin/mkfs.ext4";
+        char quiet[] = "-q", opt[] = "-U", extended[] = "-E";
+        char no_lazy[] = "lazy_itable_init=0,lazy_journal_init=0";
+        char* args[] = {tool, quiet, opt, const_cast<char*>(uuid.c_str()), extended,
+                        no_lazy, const_cast<char*>(device.c_str()), nullptr};
+        char lang[] = "LC_ALL=C";
+        char* env[] = {lang, nullptr};
+        execve(tool, args, env);
+        _exit(127);
+    }
+    int status{};
+    while (waitpid(pid, &status, 0) < 0) if (errno != EINTR) fail("Wait for filesystem formatter");
+    if (!WIFEXITED(status) || WEXITSTATUS(status) != 0)
+        throw std::runtime_error("Initial format failed; volume remains uninitialized");
+    verify_filesystem(device, id, true);
+}
+
+void attach(const fs::path& device, const fs::path& target, const std::string& id) {
+    if (mounted_at(target, device)) return;
+    verify_mountpoint(target);
+    verify_filesystem(device, id);
+    if (mount(device.c_str(), target.c_str(), "ext4", MS_NOSUID | MS_NODEV, nullptr))
+        fail("Open filesystem");
+}
+}
+
+void require_guest() {
+    std::ifstream input("/proc/cmdline");
+    std::string token;
+    if (getuid() == 0 && geteuid() == 0)
+        while (input >> token) if (token == "stratum.lifecycle_test=1") return;
+    throw std::runtime_error("Volume lifecycle is currently available only in the isolated test guest");
+}
+
+void verify_privileged_directory(const fs::path& directory) {
+    if (!directory.is_absolute() || directory != directory.lexically_normal() ||
+        fs::canonical(directory) != directory)
+        throw std::runtime_error("Privileged paths must be absolute and contain no symlinks");
+    for (auto path = directory; ; path = path.parent_path()) {
+        struct stat st {};
+        if (lstat(path.c_str(), &st) || !S_ISDIR(st.st_mode) || st.st_uid != 0 || (st.st_mode & 022))
+            throw std::runtime_error("Privileged paths require root-owned, non-writable ancestors: " + path.string());
+        if (path == path.root_path()) break;
+    }
+    const auto text = directory.string();
+    if (std::any_of(text.begin(), text.end(), [](unsigned char ch){ return ch < 32 || ch == 127; }))
+        throw std::runtime_error("Invalid directory path");
 }
 
 int volume_command(std::string_view command, const char* directory) {
-    // Explicitly gated until privileged path traversal and crash recovery are hardened.
-    if (!guest_enabled())
-        throw std::runtime_error("Volume lifecycle is currently available only in the isolated test guest");
-    const auto dir = fs::canonical(directory);
+    require_guest();
+    const auto dir = fs::absolute(directory).lexically_normal();
     if (dir.filename() != "stratum-origin") throw std::runtime_error("Expected a stratum-origin directory");
     check_directory(dir);
     LockedFile lock(dir / "volume.conf");
@@ -106,9 +240,12 @@ int volume_command(std::string_view command, const char* directory) {
             !values.emplace(line.substr(0, split), line.substr(split + 1)).second)
             throw std::runtime_error("Invalid or duplicate configuration field");
     }
-    if (values.size() != 7 || values.at("version") != "2" || values.at("state") != "prepared")
-        throw std::runtime_error("Unsupported volume configuration");
+    if (values.size() != 7 || (values.at("version") != "2" && values.at("version") != "3") ||
+        values.at("state") != "prepared") throw std::runtime_error("Unsupported volume configuration");
+    const bool full = values.at("version") == "3";
     const auto& id = values.at("id");
+    if (id.size() != 32 || id.find_first_not_of("0123456789abcdef") != std::string::npos)
+        throw std::runtime_error("Invalid volume identity");
     const fs::path fast(values.at("cache_directory"));
     if (!fast.is_absolute() || fast.filename() != "stratum-cache")
         throw std::runtime_error("Invalid cache directory");
@@ -117,14 +254,58 @@ int volume_command(std::string_view command, const char* directory) {
     check_file(origin, size_value(values.at("origin_bytes")), id);
     check_file(cache, size_value(values.at("cache_bytes")), id);
     check_file(meta, size_value(values.at("metadata_bytes")), id);
-    const auto status = stratum::StorageSession::status(origin, cache, meta, id, command == "close");
-    if (command != "open" || status != "Closed") {
-        std::cout << status << '\n';
+    const auto query = [&](bool remove = false, bool stats = false) {
+        return stratum::StorageSession::status(origin, cache, meta, id, remove, stats);
+    };
+    const auto state = query();
+    if (!full) {
+        if (command == "initialize") throw std::runtime_error("Cannot format a prepared raw test volume");
+        if (command == "close") std::cout << query(true) << '\n';
+        else if (command == "status" || state != "Closed") std::cout << state << '\n';
+        else {
+            stratum::StorageSession session(origin, cache, meta, id);
+            const auto device = session.device().string();
+            session.persist();
+            std::cout << "Open: " << device << '\n';
+        }
         return 0;
     }
-    stratum::StorageSession session(origin, cache, meta, id);
-    const auto device = session.device().string();
-    session.persist();
-    std::cout << "Open: " << device << '\n';
+    const auto target = dir / "data";
+    const bool formatted = lock.formatted(id);
+    const fs::path current = state == "Closed" ? fs::path{} : fs::path(state.substr(6));
+    if (command == "status") {
+        const bool mounted = mounted_at(target, current);
+        std::cout << (current.empty() ? "Closed" : query(false, true))
+                  << "\nFilesystem: " << (!formatted ? "uninitialized" : mounted ? "mounted" : "not mounted")
+                  << "\nData: " << target.string() << '\n';
+        return 0;
+    }
+    if (command == "close") {
+        if (mounted_at(target, current) && umount2(target.c_str(), 0)) fail("Close filesystem (busy)");
+        std::cout << query(true) << '\n';
+        return 0;
+    }
+    if (command == "initialize") {
+        if (formatted || !current.empty()) throw std::runtime_error("Refusing to format an existing volume");
+        mounted_at(target);
+        verify_mountpoint(target);
+        stratum::StorageSession session(origin, cache, meta, id);
+        const auto device = session.device();
+        format_new(device, id);
+        lock.record_format(id);
+        attach(device, target, id);
+        session.persist();
+    } else {
+        if (!formatted) throw std::runtime_error("Volume initialization incomplete; automatic formatting refused");
+        if (!current.empty()) attach(current, target, id);
+        else {
+            mounted_at(target);
+            verify_mountpoint(target);
+            stratum::StorageSession session(origin, cache, meta, id);
+            attach(session.device(), target, id);
+            session.persist();
+        }
+    }
+    std::cout << "Open: " << target.string() << '\n';
     return 0;
 }
