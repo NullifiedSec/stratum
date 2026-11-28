@@ -10,7 +10,7 @@ The native executable is experimental and must be explicitly enabled at build ti
 - Trusted ext4 formatter supporting root_owner and root_perms
 - Real and effective UID 0 for lifecycle commands; no setuid or file capabilities
 
-The plan includes 128 MiB metadata, a 1 GiB space reserve per filesystem and a provisional 32 GiB cache limit. Separate filesystems do not by themselves prove physical device separation.
+Before creating or reopening, independently confirm that both intended backing filesystems are mounted at the expected paths. Stratum does not know whether an administrator intended a different device at a mountpoint. Avoid snapshots, reflinks and external edits of active backing files. The plan includes 128 MiB metadata, a 1 GiB space reserve per filesystem and a provisional 32 GiB cache limit. Separate filesystems do not by themselves prove physical device separation.
 
 ## Example
 

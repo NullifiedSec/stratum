@@ -1,6 +1,6 @@
-[    0.042803] virt/tdx: TDX not supported by the host platform
-Open: /bulk/stratum-origin/data
+[    0.043194] virt/tdx: TDX not supported by the host platform
+[1;32mOpen:[0m /bulk/stratum-origin/data
 1+0 records in
 1+0 records out
-1048576 bytes (1.0MB) copied, 0.003431 seconds, 291.5MB/s
+1048576 bytes (1.0MB) copied, 0.006035 seconds, 165.7MB/s
 CRASH_READY

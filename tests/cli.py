@@ -20,6 +20,11 @@ class CliTest(unittest.TestCase):
             self.assertEqual(result.returncode, 0)
             self.assertIn("stratum plan", result.stdout)
 
+    def test_version(self):
+        result = self.run_cli("--version")
+        self.assertEqual(result.returncode, 0)
+        self.assertRegex(result.stdout, r"^Stratum \d+\.\d+\.\d+-alpha\.\d+ \((native pilot|guest lifecycle only)\)\n$")
+
     def test_terminal_colors(self):
         env = {**os.environ, "TERM": "xterm-256color"}
         env.pop("NO_COLOR", None)

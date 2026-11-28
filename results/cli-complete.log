@@ -1,10 +1,10 @@
-[    0.042434] virt/tdx: TDX not supported by the host platform
-Stratum volume preparation
+[    0.045061] virt/tdx: TDX not supported by the host platform
+[1;36mStratum volume preparation[0m
 
-Origin: /bulk/unsafe (ext2/3/4)
+[1;36mOrigin[0m: /bulk/unsafe (ext2/3/4)
   Available: 1.78 GiB
   Required with reserve: 1.12 GiB
-Cache: /fast (btrfs)
+[1;36mCache[0m: /fast (btrfs)
   Available: 1.78 GiB
   Required with reserve: 1.14 GiB
 
@@ -14,15 +14,15 @@ Mode: writethrough / SMQ
 
 Btrfs cache files will need NOCOW before allocation.
 
-Preliminary checks passed.
-Error: Privileged paths require root-owned, non-writable ancestors: /bulk/unsafe
+[1;32mPreliminary checks passed.[0m
+[1;31mError:[0m Privileged paths require root-owned, non-writable ancestors: /bulk/unsafe
 PRIVILEGE_PATH_OK
-Stratum volume preparation
+[1;36mStratum volume preparation[0m
 
-Origin: /bulk (ext2/3/4)
+[1;36mOrigin[0m: /bulk (ext2/3/4)
   Available: 1.78 GiB
   Required with reserve: 1.12 GiB
-Cache: /fast (btrfs)
+[1;36mCache[0m: /fast (btrfs)
   Available: 1.78 GiB
   Required with reserve: 1.14 GiB
 
@@ -32,21 +32,39 @@ Mode: writethrough / SMQ
 
 Btrfs cache files will need NOCOW before allocation.
 
-Preliminary checks passed.
+[1;32mPreliminary checks passed.[0m
+[1;31mError:[0m Privileged paths must be absolute and contain no symlinks
+SYMLINK_REJECTION_OK
+[1;36mStratum volume preparation[0m
+
+[1;36mOrigin[0m: /bulk (ext2/3/4)
+  Available: 1.78 GiB
+  Required with reserve: 1.12 GiB
+[1;36mCache[0m: /fast (btrfs)
+  Available: 1.78 GiB
+  Required with reserve: 1.14 GiB
+
+Metadata allowance: 128 MiB
+Cache block: 256 KiB
+Mode: writethrough / SMQ
+
+Btrfs cache files will need NOCOW before allocation.
+
+[1;32mPreliminary checks passed.[0m
 Prepared: /bulk/stratum-origin
 Cache: /fast/stratum-cache
 Backing files allocated. Volume is not formatted or activated.
-Open: /bulk/stratum-origin/data
+[1;32mOpen:[0m /bulk/stratum-origin/data
 RESERVATION_OK
 8+0 records in
 8+0 records out
-8388608 bytes (8.0MB) copied, 0.022933 seconds, 348.8MB/s
-Stratum volume preparation
+8388608 bytes (8.0MB) copied, 0.019914 seconds, 401.7MB/s
+[1;36mStratum volume preparation[0m
 
-Origin: /bulk (ext2/3/4)
+[1;36mOrigin[0m: /bulk (ext2/3/4)
   Available: 1.66 GiB
   Required with reserve: 1.12 GiB
-Cache: /fast (btrfs)
+[1;36mCache[0m: /fast (btrfs)
   Available: 1.64 GiB
   Required with reserve: 1.14 GiB
 
@@ -56,16 +74,16 @@ Mode: writethrough / SMQ
 
 Btrfs cache files will need NOCOW before allocation.
 
-Preliminary checks passed.
-Error: Create directory stratum-origin: File exists
+[1;32mPreliminary checks passed.[0m
+[1;31mError:[0m Create directory stratum-origin: File exists
 CREATE_OK
 Open: /dev/dm-0
 Cache blocks: 58/64
-Read hits: 179
-Read misses: 98
-Read hit rate: 64.6209%
-Write hits: 138
-Write misses: 86
+Read hits: 195
+Read misses: 82
+Read hit rate: 70.3971%
+Write hits: 135
+Write misses: 89
 Promotions: 58
 Demotions: 0
 Dirty blocks: 0
@@ -74,15 +92,15 @@ Filesystem: mounted
 Data: /bulk/stratum-origin/data
 Cache health: rw (no needs_check flag)
 STATISTICS_OK
-Error: Close filesystem (busy): Device or resource busy
+[1;31mError:[0m Close filesystem (busy): Device or resource busy
 BUSY_CLOSE_OK
 CLEAN_CLOSE_OK
-Error: Data directory is not empty
+[1;31mError:[0m Data directory is not empty
 MOUNTPOINT_OK
 getfattr: Removing leading '/' from absolute path names
-Error: Volume initialization incomplete; automatic formatting refused
+[1;31mError:[0m Volume initialization incomplete; automatic formatting refused
 NO_REFORMAT_OK
-Error: Data path contains an unrelated mount
+[1;31mError:[0m Data path contains an unrelated mount
 FOREIGN_MOUNT_OK
 REOPEN_OK
 e2fsck 1.47.4 (6-Mar-2025)
@@ -92,8 +110,8 @@ Pass 3: Checking directory connectivity
 Pass 4: Checking reference counts
 Pass 5: Checking group summary information
 /dev/loop0: 13/32768 files (0.0% non-contiguous), 22203/131072 blocks
-[    2.024283] EXT4-fs (loop0): write access unavailable, skipping orphan cleanup
-EXPECTED 83be355967779fcd5f22fae732b4f6b5761ec798ba28ed96660f76f5d1ad731f
-RECOVERED 83be355967779fcd5f22fae732b4f6b5761ec798ba28ed96660f76f5d1ad731f
+[    1.936690] EXT4-fs (loop0): write access unavailable, skipping orphan cleanup
+EXPECTED 64daad7026d949e8f425d6abf98454e2307c0a0a903bb8d4ce2e6bacbf52b438
+RECOVERED 64daad7026d949e8f425d6abf98454e2307c0a0a903bb8d4ce2e6bacbf52b438
 LAB_SUCCESS
-[    2.144161] reboot: Power down
+[    2.032280] reboot: Power down

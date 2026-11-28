@@ -292,7 +292,9 @@ void verify_loop(const std::string& id, const BackingIdentity& expected) {
 
 std::string target_params(DmBuffer& b, std::uint64_t sectors) {
     auto* h = b.header();
-    if (h->target_count != 1 || h->data_start > b.bytes.size() - sizeof(dm_target_spec) ||
+    if (h->target_count != 1 || h->data_start < sizeof(dm_ioctl) ||
+        h->data_start % alignof(dm_target_spec) != 0 ||
+        h->data_start > b.bytes.size() - sizeof(dm_target_spec) ||
         h->data_size > b.bytes.size() || h->data_start + sizeof(dm_target_spec) >= h->data_size ||
         (h->flags & DM_BUFFER_FULL_FLAG))
         throw std::runtime_error("Unexpected device mapper table");

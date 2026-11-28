@@ -1,10 +1,10 @@
-[    0.046120] virt/tdx: TDX not supported by the host platform
-Stratum volume preparation
+[    0.042833] virt/tdx: TDX not supported by the host platform
+[1;36mStratum volume preparation[0m
 
-Origin: /bulk (ext2/3/4)
+[1;36mOrigin[0m: /bulk (ext2/3/4)
   Available: 1.78 GiB
   Required with reserve: 1.12 GiB
-Cache: /fast (btrfs)
+[1;36mCache[0m: /fast (btrfs)
   Available: 1.78 GiB
   Required with reserve: 1.14 GiB
 
@@ -14,7 +14,7 @@ Mode: writethrough / SMQ
 
 Btrfs cache files will need NOCOW before allocation.
 
-Preliminary checks passed.
+[1;32mPreliminary checks passed.[0m
 Prepared: /bulk/stratum-origin
 Cache: /fast/stratum-cache
 Backing files allocated. Volume is not formatted or activated.

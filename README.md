@@ -39,7 +39,7 @@ cmake --build build/cli
 
 Planning is read-only. The directories must exist. M and G are binary MiB and GiB.
 
-The default build restricts storage changes to the isolated test guest.
+The default build restricts storage changes to the isolated test guest. See [installation and removal](docs/install.md) for staging and system installation.
 
 ## Commands
 

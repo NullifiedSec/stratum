@@ -5,7 +5,7 @@ import pathlib
 provision_script = pathlib.Path(__file__).with_name('cli_provisioning.py')
 prefix = provision_script.read_text().split('mkdir /fast/stratum-cache', 1)[0]
 exec(compile(prefix + "'''\n", str(provision_script), 'exec'))
-for tool in ['chmod', 'mv', 'getfattr', 'setfattr', 'fstrim']:
+for tool in ['chmod', 'mv', 'getfattr', 'setfattr', 'fstrim', 'ln']:
     binary(shutil.which(tool), '/usr/bin/' + tool)
 
 init += r'''
@@ -15,6 +15,11 @@ if stratum create /bulk/unsafe /fast 128M 16M; then exit 1; fi
 test ! -e /bulk/unsafe/stratum-origin
 test ! -e /fast/stratum-cache
 echo PRIVILEGE_PATH_OK
+ln -s /bulk /alias
+if stratum create /alias /fast 128M 16M; then exit 1; fi
+test ! -e /bulk/stratum-origin
+test ! -e /fast/stratum-cache
+echo SYMLINK_REJECTION_OK
 
 dir=/bulk/stratum-origin
 target=$dir/data

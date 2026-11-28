@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
-project(stratum LANGUAGES CXX)
+project(stratum VERSION 0.1.0 LANGUAGES CXX)
+set(STRATUM_VERSION "${PROJECT_VERSION}-alpha.1")
 
 if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
     message(FATAL_ERROR "Stratum requires Linux")
@@ -7,6 +8,9 @@ endif()
 
 add_executable(stratum src/main.cpp src/provision.cpp src/storage_session.cpp src/volume_commands.cpp)
 target_compile_features(stratum PRIVATE cxx_std_20)
+target_compile_definitions(stratum PRIVATE STRATUM_VERSION="${STRATUM_VERSION}")
+include(GNUInstallDirs)
+install(TARGETS stratum RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 set_target_properties(stratum PROPERTIES CXX_EXTENSIONS OFF)
 target_compile_options(stratum PRIVATE -Wall -Wextra -Wpedantic -Werror)
 option(STRATUM_ENABLE_NATIVE_PILOT "Enable root-operated experimental native lifecycle" OFF)

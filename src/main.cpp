@@ -194,6 +194,8 @@ int plan(char** argv, bool create = false, bool prepare_only = false, VolumeOwne
             if (same_filesystem(origin, cache))
                 throw std::runtime_error("Native pilot requires separate backing filesystems");
         }
+        verify_privileged_directory(fs::absolute(argv[2]).lexically_normal());
+        verify_privileged_directory(fs::absolute(argv[3]).lexically_normal());
         verify_privileged_directory(origin.path);
         verify_privileged_directory(cache.path);
         provision(origin.path, cache.path, origin_size, cache_size, !prepare_only);
@@ -226,7 +228,7 @@ void help() {
               << "  stratum open   <volume-dir>\n"
               << "  stratum status <volume-dir>\n"
               << "  stratum close  <volume-dir>\n"
-              << "  stratum --help\n\n"
+              << "  stratum --help | --version\n\n"
               << terminal::paint("Example:", terminal::Tone::label) << '\n'
               << "  stratum plan /mnt/media ~/cache 200G 20G\n\n"
               << "Sizes use binary M (MiB) or G (GiB).\n"
@@ -241,6 +243,16 @@ void help() {
 int main(int argc, char** argv) {
     try {
         if (argc == 1 || (argc == 2 && std::string_view(argv[1]) == "--help")) { help(); return 0; }
+        if (argc == 2 && std::string_view(argv[1]) == "--version") {
+            std::cout << "Stratum " << STRATUM_VERSION
+#ifdef STRATUM_NATIVE_PILOT
+                      << " (native pilot)"
+#else
+                      << " (guest lifecycle only)"
+#endif
+                      << '\n';
+            return 0;
+        }
         if (argc == 6 && std::string_view(argv[1]) == "plan") return plan(argv);
         if (argc == 6 && std::string_view(argv[1]) == "create") return plan(argv, true);
         if (argc == 8 && std::string_view(argv[1]) == "create" && std::string_view(argv[6]) == "--owner")

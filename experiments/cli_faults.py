@@ -123,6 +123,8 @@ echo "$err"
 echo "$err" | grep -q 'lost its space reservation'
 rm /fast/stratum-cache/cache.img
 mv /fast/stratum-cache/saved.img /fast/stratum-cache/cache.img
+test "$(stratum close "$dir")" = Closed
+echo SPARSE_CLOSE_OK
 echo SPARSE_REJECTION_OK
 stratum open "$dir"
 test "$(sha256sum "$target/committed")" = "$actual"

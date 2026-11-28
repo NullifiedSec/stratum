@@ -176,6 +176,7 @@ void format_new(const fs::path& device, const std::string& id, VolumeOwner owner
     const auto uuid = filesystem_uuid(id);
     const std::string options = "nodiscard,lazy_itable_init=0,lazy_journal_init=0,root_perms=0700,root_owner=" +
         std::to_string(owner.uid) + ":" + std::to_string(owner.gid);
+    verify_privileged_directory("/usr/bin");
     struct stat st {};
     if (lstat("/usr/bin/mkfs.ext4", &st) || !S_ISREG(st.st_mode) || st.st_uid != 0 || (st.st_mode & 022))
         throw std::runtime_error("Trusted /usr/bin/mkfs.ext4 is unavailable");
@@ -270,9 +271,12 @@ int volume_command(std::string_view command, const char* directory, VolumeOwner 
         throw std::runtime_error("Invalid cache directory");
     check_directory(fast);
     const auto origin = dir / "origin.img", cache = fast / "cache.img", meta = fast / "metadata.img";
-    check_file(origin, size_value(values.at("origin_bytes")), id, full);
-    check_file(cache, size_value(values.at("cache_bytes")), id, full);
-    check_file(meta, size_value(values.at("metadata_bytes")), id, full);
+    // A lost allocation reservation must not prevent closing a verified mapping.
+    // File identity, size and mapping dependency checks still apply.
+    const bool reserved = full && command != "close";
+    check_file(origin, size_value(values.at("origin_bytes")), id, reserved);
+    check_file(cache, size_value(values.at("cache_bytes")), id, reserved);
+    check_file(meta, size_value(values.at("metadata_bytes")), id, reserved);
     const auto query = [&](bool remove = false, bool stats = false) {
         return stratum::StorageSession::status(origin, cache, meta, id, remove, stats);
     };
