@@ -5,7 +5,7 @@ Experimental hybrid storage for Linux using dm-cache.
 The idea is to use a small amount of SSD space to accelerate a much larger HDD volume without repartitioning either drive. Stratum uses the existing Linux device mapper to cache frequently accessed blocks across file-backed storage devices.
 
 > [!WARNING]
-> Stratum is currently a research prototype. The native CLI only plans storage layouts. It cannot create or activate a volume. Do not use the experiments with important data.
+> Stratum is currently a research prototype. The native CLI can plan storage layouts and allocate backing files. Formatting and activation are not implemented in the CLI. Do not use it with important data.
 
 ## CLI
 
@@ -21,7 +21,17 @@ The two directories must already exist. The sizes are the origin and cache capac
 
 The plan checks available space, backing filesystem types, directory access, required tools and detected kernel support. It includes a 128 MiB metadata allowance, a 1 GiB reserve per filesystem and a provisional 32 GiB cache limit. These are prototype planning constraints, not validated deployment limits.
 
-Planning does not allocate files, load modules, or create storage mappings. Different filesystems alone do not prove that the paths are on different physical devices.
+Planning does not allocate files, load modules or create storage mappings. Different filesystems alone do not prove that the paths are on different physical devices.
+
+To allocate new backing files with the same layout:
+
+```sh
+./build/cli/stratum create /mnt/media ~/cache 200G 20G
+```
+
+This allocates the requested space in new `stratum-origin` and `stratum-cache` directories. It refuses existing directories, sets NOCOW on Btrfs backing files before allocation and saves the layout in `volume.conf`. It does not format the files or attach any loop devices.
+
+Provisioning has been tested inside QEMU with disposable ext4 and Btrfs disks. An interrupted process can leave partial files behind. Do not manually attach them as a volume.
 
 ## How it works
 
@@ -47,6 +57,7 @@ The filesystem experiment uses ext4 for the origin backing filesystem and Btrfs 
 | Cache removal | Origin remained readable and all 128 MiB matched the expected data |
 | File-backed filesystem | Direct I/O enabled, e2fsck passed and recovered file hash matched |
 | Cache eviction | 256 demotions and 512 total promotions |
+| CLI provisioning | Exclusive allocation, collision rollback and matching recovered file hash |
 
 The raw guest logs are available in [results](results/).
 
@@ -73,6 +84,7 @@ python3 experiments/cache_capacity.py
 python3 experiments/block_size_and_recovery.py
 python3 experiments/migration_and_eviction.py
 python3 experiments/file_backed_filesystem.py
+python3 experiments/cli_provisioning.py  # Requires the built CLI
 ```
 
 ## Validation

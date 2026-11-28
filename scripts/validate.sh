@@ -24,4 +24,11 @@ expected=$(awk '/^EXPECTED / {print $2}' results/filesystem.log)
 recovered=$(awk '/^RECOVERED / {print $2}' results/filesystem.log)
 test -n "$expected"
 test "$expected" = "$recovered"
+grep -qx LAB_SUCCESS results/cli-provisioning.log
+grep -qx ROLLBACK_OK results/cli-provisioning.log
+grep -qx COLLISION_OK results/cli-provisioning.log
+expected=$(awk '/^EXPECTED / {print $2}' results/cli-provisioning.log)
+recovered=$(awk '/^RECOVERED / {print $2}' results/cli-provisioning.log)
+test -n "$expected"
+test "$expected" = "$recovered"
 echo "Local validation passed."

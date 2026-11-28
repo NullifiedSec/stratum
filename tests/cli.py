@@ -33,6 +33,15 @@ class CliTest(unittest.TestCase):
             result = self.run_cli("plan", ".", ".", origin, cache)
             self.assertEqual(result.returncode, 2)
 
+    def test_create_rejects_invalid_inputs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            result = self.run_cli("create", tmp, tmp, "2G", "3G")
+            self.assertEqual(result.returncode, 2)
+            result = self.run_cli("create", tmp, str(root / "missing"), "2G", "1G")
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(list(root.iterdir()), [])
+
     def test_missing_directory(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(self.run_cli("plan", tmp, tmp + "/missing", "2G", "1G").returncode, 2)

@@ -1,0 +1,72 @@
+[    0.071710] virt/tdx: TDX not supported by the host platform
+Stratum volume preparation
+
+Origin: /bulk (ext2/3/4)
+  Available: 1.78 GiB
+  Required with reserve: 1.12 GiB
+Cache: /fast (btrfs)
+  Available: 1.78 GiB
+  Required with reserve: 1.14 GiB
+
+Metadata allowance: 128 MiB
+Cache block: 256 KiB
+Mode: writethrough / SMQ
+
+Btrfs cache files will need NOCOW before allocation.
+
+Preliminary checks passed.
+Error: Create directory stratum-cache: File exists
+ROLLBACK_OK
+Stratum volume preparation
+
+Origin: /bulk (ext2/3/4)
+  Available: 1.78 GiB
+  Required with reserve: 1.12 GiB
+Cache: /fast (btrfs)
+  Available: 1.78 GiB
+  Required with reserve: 1.14 GiB
+
+Metadata allowance: 128 MiB
+Cache block: 256 KiB
+Mode: writethrough / SMQ
+
+Btrfs cache files will need NOCOW before allocation.
+
+Preliminary checks passed.
+Prepared: /bulk/stratum-origin
+Cache: /fast/stratum-cache
+Backing files allocated. Volume is not formatted or activated.
+---------------C------ /fast/stratum-cache/cache.img
+---------------C------ /fast/stratum-cache/metadata.img
+Stratum volume preparation
+
+Origin: /bulk (ext2/3/4)
+  Available: 1.66 GiB
+  Required with reserve: 1.12 GiB
+Cache: /fast (btrfs)
+  Available: 1.77 GiB
+  Required with reserve: 1.14 GiB
+
+Metadata allowance: 128 MiB
+Cache block: 256 KiB
+Mode: writethrough / SMQ
+
+Btrfs cache files will need NOCOW before allocation.
+
+Preliminary checks passed.
+Error: Create directory stratum-origin: File exists
+COLLISION_OK
+8+0 records in
+8+0 records out
+8388608 bytes (8.0MB) copied, 0.031878 seconds, 251.0MB/s
+e2fsck 1.47.4 (6-Mar-2025)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+/dev/loop0: 13/32768 files (0.0% non-contiguous), 22203/131072 blocks
+EXPECTED fdb9aa26bda9cac801a4cb070ef66a6faab6533e32dcbbc0366e0910fcecd0ad  /game/assets
+RECOVERED fdb9aa26bda9cac801a4cb070ef66a6faab6533e32dcbbc0366e0910fcecd0ad  /game/assets
+LAB_SUCCESS
+[    1.885709] reboot: Power down
