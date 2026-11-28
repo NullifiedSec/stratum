@@ -1,0 +1,26 @@
+[    0.046418] virt/tdx: TDX not supported by the host platform
+Closed
+Filesystem: uninitialized
+Data: /bulk/stratum-origin/data
+Error: Volume initialization incomplete; automatic formatting refused
+Stratum volume preparation
+
+Origin: /bulk (ext2/3/4)
+  Available: 1.66 GiB
+  Required with reserve: 1.12 GiB
+Cache: /fast (btrfs)
+  Available: 1.64 GiB
+  Required with reserve: 1.14 GiB
+
+Metadata allowance: 128 MiB
+Cache block: 256 KiB
+Mode: writethrough / SMQ
+
+Btrfs cache files will need NOCOW before allocation.
+
+Preliminary checks passed.
+Error: Create directory stratum-origin: File exists
+Closed
+INIT_INTERRUPTION_OK
+LAB_SUCCESS
+[    0.717221] reboot: Power down

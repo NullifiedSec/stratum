@@ -1,0 +1,7 @@
+[    0.046249] virt/tdx: TDX not supported by the host platform
+Open: /bulk/stratum-origin/data
+RECOVERED d6d159cf8c085a9b79545792f81408ea4170d259999fc938f60b340740d4e40c  /bulk/stratum-origin/data/committed
+Closed
+COMMITTED_DATA_OK
+LAB_SUCCESS
+[    1.015158] reboot: Power down

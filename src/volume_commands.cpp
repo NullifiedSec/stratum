@@ -91,7 +91,7 @@ void check_directory(const fs::path& path) {
         throw std::runtime_error("Expected a private, root-owned volume directory");
 }
 
-void check_file(const fs::path& path, std::uint64_t expected_size, const std::string& id) {
+void check_file(const fs::path& path, std::uint64_t expected_size, const std::string& id, bool reserved) {
     Fd fd(open(path.c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK));
     struct stat st {};
     if (fstat(fd.get(), &st) || !S_ISREG(st.st_mode) || st.st_nlink != 1 ||
@@ -103,6 +103,8 @@ void check_file(const fs::path& path, std::uint64_t expected_size, const std::st
     const auto n = fgetxattr(fd.get(), "user.stratum.identity", actual.data(), actual.size());
     if (n < 0 || std::string_view(actual.data(), static_cast<std::size_t>(n)) != expected)
         throw std::runtime_error("Backing file volume identity mismatch: " + path.string());
+    if (reserved && (st.st_blocks < 0 || static_cast<std::uint64_t>(st.st_blocks) < expected_size / 512))
+        throw std::runtime_error("Backing file has lost its space reservation: " + path.string());
 }
 
 std::string mountinfo_path(const fs::path& path) {
@@ -178,7 +180,7 @@ void format_new(const fs::path& device, const std::string& id) {
     if (pid == 0) {
         char tool[] = "/usr/bin/mkfs.ext4";
         char quiet[] = "-q", opt[] = "-U", extended[] = "-E";
-        char no_lazy[] = "lazy_itable_init=0,lazy_journal_init=0";
+        char no_lazy[] = "nodiscard,lazy_itable_init=0,lazy_journal_init=0";
         char* args[] = {tool, quiet, opt, const_cast<char*>(uuid.c_str()), extended,
                         no_lazy, const_cast<char*>(device.c_str()), nullptr};
         char lang[] = "LC_ALL=C";
@@ -251,9 +253,9 @@ int volume_command(std::string_view command, const char* directory) {
         throw std::runtime_error("Invalid cache directory");
     check_directory(fast);
     const auto origin = dir / "origin.img", cache = fast / "cache.img", meta = fast / "metadata.img";
-    check_file(origin, size_value(values.at("origin_bytes")), id);
-    check_file(cache, size_value(values.at("cache_bytes")), id);
-    check_file(meta, size_value(values.at("metadata_bytes")), id);
+    check_file(origin, size_value(values.at("origin_bytes")), id, full);
+    check_file(cache, size_value(values.at("cache_bytes")), id, full);
+    check_file(meta, size_value(values.at("metadata_bytes")), id, full);
     const auto query = [&](bool remove = false, bool stats = false) {
         return stratum::StorageSession::status(origin, cache, meta, id, remove, stats);
     };

@@ -1,0 +1,35 @@
+[    0.043179] virt/tdx: TDX not supported by the host platform
+Closed
+Filesystem: not mounted
+Data: /bulk/stratum-origin/data
+Open: /bulk/stratum-origin/data
+RECOVERED d6d159cf8c085a9b79545792f81408ea4170d259999fc938f60b340740d4e40c  /bulk/stratum-origin/data/committed
+Closed
+RESTART_OK
+Open: /bulk/stratum-origin/data
+dd: error writing '/bulk/stratum-origin/data/fill': No space left on device
+104+0 records in
+103+0 records out
+108003328 bytes (103.0MB) copied, 0.167415 seconds, 615.2MB/s
+Closed
+FILESYSTEM_FULL_OK
+Error: Open file: No such file or directory
+MISSING_FILE_OK
+Error: Backing file has lost its space reservation: /fast/stratum-cache/cache.img
+SPARSE_REJECTION_OK
+Open: /bulk/stratum-origin/data
+Closed
+1+0 records in
+1+0 records out
+4096 bytes (4.0KB) copied, 0.000022 seconds, 177.6MB/s
+[    1.973101] device-mapper: cache metadata: sb_check failed: blocknr 6938234497617169962: wanted 0
+[    1.973607] device-mapper: block manager: superblock validator check failed for block 0
+[    1.974020] device-mapper: cache metadata: couldn't read lock superblock
+[    1.979499] device-mapper: table: 253:0: cache: Error creating metadata object (-ENOTBLK)
+[    1.979925] device-mapper: ioctl: error adding target to table
+Error: Load cache table: Block device required
+CORRUPT_METADATA_OK
+Open: /bulk/stratum-origin/data
+Closed
+LAB_SUCCESS
+[    2.364686] reboot: Power down

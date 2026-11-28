@@ -5,7 +5,7 @@ import pathlib
 provision_script = pathlib.Path(__file__).with_name('cli_provisioning.py')
 prefix = provision_script.read_text().split('mkdir /fast/stratum-cache', 1)[0]
 exec(compile(prefix + "'''\n", str(provision_script), 'exec'))
-for tool in ['chmod', 'mv', 'getfattr', 'setfattr']:
+for tool in ['chmod', 'mv', 'getfattr', 'setfattr', 'fstrim']:
     binary(shutil.which(tool), '/usr/bin/' + tool)
 
 init += r'''
@@ -20,6 +20,10 @@ dir=/bulk/stratum-origin
 target=$dir/data
 stratum create /bulk /fast 128M 16M
 test -d "$target/lost+found"
+test "$(stat -c %b "$dir/origin.img")" -ge 262144
+fstrim "$target"
+test "$(stat -c %b "$dir/origin.img")" -ge 262144
+echo RESERVATION_OK
 test "$(stratum open "$dir")" = "Open: $target"
 dd if=/dev/urandom of="$target/payload" bs=1M count=8
 sync

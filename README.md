@@ -43,6 +43,7 @@ The lifecycle commands require root-owned storage paths with no group or world w
 - Direct I/O loop devices expose the images as block devices.
 - dm-cache uses SMQ to manage block promotion and eviction.
 - Writethrough mode keeps writes on the origin as well.
+- Discard passdown is disabled to preserve preallocated origin space.
 - An ext4 filesystem sits on top of the resulting logical volume.
 
 The filesystem experiment uses ext4 for the origin backing filesystem and Btrfs with NOCOW for the cache files. No physical partitions are passed through to the guest.
@@ -64,10 +65,12 @@ The filesystem experiment uses ext4 for the origin backing filesystem and Btrfs 
 | C++ storage lifecycle | Direct kernel loop and device-mapper ioctls, busy-close rejection, invalid metadata rollback and verified reopening |
 | Cross-process lifecycle | Duplicate open protection, backing file identity checks, clean close and verified reopening |
 | Complete CLI | Initial format, automatic mounting, cache statistics, refusal of unsafe paths and foreign mounts, preserved file hash |
+| Capacity reservation | Allocated origin blocks retained after formatting and trimming |
+| CLI fault injection | Seven guest boots, three forced terminations, allocation rollback, filesystem ENOSPC, missing cache, sparse backing file and corrupt metadata rejection |
 
 The raw guest logs are available in [results](results/).
 
-These are synthetic benchmarks from individual runs. Both storage tiers are backed by NVMe and HDD latency is simulated using dm-delay. Actual HDD and gaming performance has not been measured. The interruption test was performed after a flushed write, not during a hardware power failure.
+These are synthetic benchmarks from individual runs. Both storage tiers are backed by NVMe and HDD latency is simulated using dm-delay. Actual HDD and gaming performance has not been measured. The CLI fault tests also interrupt initialization and an unsynced workload. Previously committed data is checked after reopening. The tests do not guarantee persistence of unsynced writes or simulate physical drive power loss. Origin-only recovery was tested with the cache disk absent, using a read-only filesystem check and mount. There is no automatic cache-loss recovery command.
 
 ## Running the experiments
 
@@ -95,6 +98,7 @@ python3 experiments/cli_provisioning.py  # Requires the built CLI
 python3 experiments/cli_lifecycle.py    # Requires the built test binaries
 python3 experiments/cli_cross_process.py # Requires the built CLI
 python3 experiments/cli_complete.py      # Requires the built CLI
+python3 experiments/cli_faults.py        # Requires the built CLI
 ```
 
 ## Validation

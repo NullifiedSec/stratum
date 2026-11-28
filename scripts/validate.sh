@@ -45,11 +45,30 @@ expected=$(awk '/^EXPECTED / {print $2}' results/cli-cross-process.log)
 recovered=$(awk '/^RECOVERED / {print $2}' results/cli-cross-process.log)
 test -n "$expected"
 test "$expected" = "$recovered"
-for marker in LAB_SUCCESS PRIVILEGE_PATH_OK CREATE_OK STATISTICS_OK BUSY_CLOSE_OK CLEAN_CLOSE_OK MOUNTPOINT_OK NO_REFORMAT_OK FOREIGN_MOUNT_OK REOPEN_OK; do
+for marker in LAB_SUCCESS PRIVILEGE_PATH_OK RESERVATION_OK CREATE_OK STATISTICS_OK BUSY_CLOSE_OK CLEAN_CLOSE_OK MOUNTPOINT_OK NO_REFORMAT_OK FOREIGN_MOUNT_OK REOPEN_OK; do
     grep -qx "$marker" results/cli-complete.log
 done
 expected=$(awk '/^EXPECTED / {print $2}' results/cli-complete.log)
 recovered=$(awk '/^RECOVERED / {print $2}' results/cli-complete.log)
 test -n "$expected"
 test "$expected" = "$recovered"
+for name in cli-crash cli-unsynced-crash cli-init-interrupt; do
+    grep -qx CRASH_READY "results/$name.log"
+done
+for name in cli-crash-reopen cli-unsynced-reopen cli-cache-absent cli-init-reopen; do
+    grep -qx LAB_SUCCESS "results/$name.log"
+done
+grep -qx ALLOCATION_ROLLBACK_OK results/cli-crash.log
+for marker in RESTART_OK FILESYSTEM_FULL_OK MISSING_FILE_OK SPARSE_REJECTION_OK CORRUPT_METADATA_OK; do
+    grep -qx "$marker" results/cli-crash-reopen.log
+done
+grep -qx COMMITTED_DATA_OK results/cli-unsynced-reopen.log
+grep -qx MISSING_TIER_OK results/cli-cache-absent.log
+grep -qx INIT_INTERRUPTION_OK results/cli-init-reopen.log
+expected=$(awk '/^EXPECTED / {print $2}' results/cli-crash.log)
+test -n "$expected"
+for name in cli-crash-reopen cli-unsynced-reopen cli-cache-absent; do
+    recovered=$(awk '/^RECOVERED / {print $2}' "results/$name.log")
+    test "$expected" = "$recovered"
+done
 echo "Local validation passed."

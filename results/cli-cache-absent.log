@@ -1,0 +1,15 @@
+[    0.048285] virt/tdx: TDX not supported by the host platform
+Error: filesystem error: cannot make canonical path: No such file or directory [/fast/stratum-cache]
+MISSING_TIER_OK
+e2fsck 1.47.4 (6-Mar-2025)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+/dev/loop0: 13/32768 files (0.0% non-contiguous), 22203/131072 blocks
+[    0.662418] EXT4-fs (loop0): write access unavailable, skipping orphan cleanup
+EXPECTED d6d159cf8c085a9b79545792f81408ea4170d259999fc938f60b340740d4e40c
+RECOVERED d6d159cf8c085a9b79545792f81408ea4170d259999fc938f60b340740d4e40c
+LAB_SUCCESS
+[    0.731966] reboot: Power down

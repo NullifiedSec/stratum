@@ -185,7 +185,7 @@ public:
             target->length = origin.size() / 512;
             std::memcpy(target->target_type, "cache", 6);
             const std::string params = meta.id() + " " + cache.id() + " " + origin.id() +
-                " 512 1 writethrough smq 0";
+                " 512 2 writethrough no_discard_passdown smq 0";
             const auto length = sizeof(dm_target_spec) + params.size() + 1;
             const auto padded = (length + 7) & ~std::size_t(7);
             if (padded > load.bytes.size() - h->data_start)
@@ -334,10 +334,11 @@ std::string StorageSession::status(const std::filesystem::path& origin,
         (table.header()->flags & (DM_SUSPEND_FLAG | DM_READONLY_FLAG)))
         throw std::runtime_error("Mapping is not active and writable");
     std::istringstream params(target_params(table, a.size / 512));
-    std::string m, f, o, mode, policy;
+    std::string m, f, o, mode, discard, policy;
     unsigned block_sectors{}, features{}, policy_args{};
-    if (!(params >> m >> f >> o >> block_sectors >> features >> mode >> policy >> policy_args) ||
-        block_sectors != 512 || features != 1 || mode != "writethrough" || policy != "smq")
+    if (!(params >> m >> f >> o >> block_sectors >> features >> mode >> discard >> policy >> policy_args) ||
+        block_sectors != 512 || features != 2 || mode != "writethrough" ||
+        discard != "no_discard_passdown" || policy != "smq")
         throw std::runtime_error("Unexpected cache mapping parameters");
     verify_loop(o, a);
     verify_loop(f, b);
