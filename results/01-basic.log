@@ -1,0 +1,40 @@
+[    0.070085] virt/tdx: TDX not supported by the host platform
+GUEST_UID=0 EUID=0\nLAB_BOOT
+Library version:   1.02.218 (2026-10-27)
+Driver version:    4.50.0
+delay            v1.5.0
+cache            v2.4.0
+striped          v1.7.0
+linear           v1.5.0
+error            v1.7.0
+RESULT seed /dev/vda operations=32 seconds=0.020365 verified=yes
+RESULT read /dev/mapper/slow operations=256 seconds=2.723768 verified=yes
+CACHE_INITIAL
+0 262144 cache 8 8/4096 128 0/512 0 0 0 0 0 0 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+CACHE_PASS_1
+RESULT read /dev/mapper/hybrid operations=256 seconds=1.352554 verified=yes
+0 262144 cache 8 8/4096 128 32/512 131 125 0 0 0 32 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+CACHE_PASS_2
+RESULT read /dev/mapper/hybrid operations=256 seconds=0.014894 verified=yes
+0 262144 cache 8 8/4096 128 32/512 387 125 0 0 0 32 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+CACHE_PASS_3
+RESULT read /dev/mapper/hybrid operations=256 seconds=0.011561 verified=yes
+0 262144 cache 8 8/4096 128 32/512 643 125 0 0 0 32 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+CACHE_PASS_4
+RESULT read /dev/mapper/hybrid operations=256 seconds=0.013043 verified=yes
+0 262144 cache 8 8/4096 128 32/512 899 125 0 0 0 32 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+CACHE_PASS_5
+RESULT read /dev/mapper/hybrid operations=256 seconds=0.010494 verified=yes
+0 262144 cache 8 8/4096 128 32/512 1155 125 0 0 0 32 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+CACHE_PASS_6
+RESULT read /dev/mapper/hybrid operations=256 seconds=0.009560 verified=yes
+0 262144 cache 8 8/4096 128 32/512 1411 125 0 0 0 32 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+CLEAN_REATTACH
+0 262144 cache 8 11/4096 128 32/512 1411 125 0 0 0 0 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+RESULT read /dev/mapper/hybrid operations=256 seconds=0.017797 verified=yes
+0 262144 cache 8 11/4096 128 32/512 1667 125 0 0 0 0 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+RESULT change /dev/mapper/hybrid operations=1 seconds=0.007501 verified=yes
+RESULT verify /dev/mapper/hybrid operations=1 seconds=0.000367 verified=yes
+RESULT verify /dev/vda operations=1 seconds=0.000408 verified=yes
+LAB_SUCCESS
+[    5.250191] reboot: Power down

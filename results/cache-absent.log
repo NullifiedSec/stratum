@@ -1,0 +1,4 @@
+[    0.044631] virt/tdx: TDX not supported by the host platform
+RESULT verify /dev/vda seconds=0.009149 verified=yes
+LAB_SUCCESS
+[    0.655403] reboot: Power down

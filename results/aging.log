@@ -1,0 +1,124 @@
+[    0.042651] virt/tdx: TDX not supported by the host platform
+RESULT seed /dev/vda seconds=0.599978 verified=yes
+THRESHOLD 512
+0 262144 cache 8 7/4096 128 0/256 0 0 0 0 0 0 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+RESULT A /dev/mapper/hybrid ops=2048 seconds=1.092238 p50_ms=4.9413 p95_ms=5.8244 p99_ms=6.0133 max_ms=6.1619 verified=yes
+0 262144 cache 8 7/4096 128 124/256 386 1662 0 0 0 122 0 1 writethrough 2 migration_threshold 512 smq 0 rw - 
+RESULT A /dev/mapper/hybrid ops=2048 seconds=0.035716 p50_ms=0.0741 p95_ms=0.1127 p99_ms=0.2599 max_ms=5.4058 verified=yes
+0 262144 cache 8 7/4096 128 128/256 2418 1678 0 0 0 128 0 1 writethrough 2 migration_threshold 512 smq 0 rw - 
+RESULT B /dev/mapper/hybrid ops=2048 seconds=0.157638 p50_ms=0.0765 p95_ms=5.0135 p99_ms=5.5280 max_ms=5.8702 verified=yes
+0 262144 cache 8 7/4096 128 256/256 4260 1884 0 0 0 256 0 1 writethrough 2 migration_threshold 512 smq 0 rw - 
+RESULT B /dev/mapper/hybrid ops=2048 seconds=0.022848 p50_ms=0.0770 p95_ms=0.1047 p99_ms=0.2141 max_ms=0.5662 verified=yes
+0 262144 cache 8 7/4096 128 256/256 6308 1884 0 0 0 256 0 1 writethrough 2 migration_threshold 512 smq 0 rw - 
+THRESHOLD 2048
+0 262144 cache 8 7/4096 128 0/256 0 0 0 0 0 0 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+RESULT A /dev/mapper/hybrid ops=2048 seconds=1.119230 p50_ms=4.8779 p95_ms=5.7496 p99_ms=5.9032 max_ms=8.2926 verified=yes
+0 262144 cache 8 7/4096 128 123/256 331 1717 0 0 0 122 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+RESULT A /dev/mapper/hybrid ops=2048 seconds=0.041652 p50_ms=0.0826 p95_ms=0.1293 p99_ms=1.4558 max_ms=5.3319 verified=yes
+0 262144 cache 8 7/4096 128 128/256 2360 1736 0 0 0 128 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+RESULT B /dev/mapper/hybrid ops=2048 seconds=0.218738 p50_ms=0.0883 p95_ms=5.1414 p99_ms=5.6101 max_ms=5.8635 verified=yes
+0 262144 cache 8 7/4096 128 249/256 4127 2017 0 0 0 249 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+RESULT B /dev/mapper/hybrid ops=2048 seconds=0.094733 p50_ms=0.0853 p95_ms=0.2096 p99_ms=5.3225 max_ms=5.8156 verified=yes
+0 262144 cache 8 7/4096 128 251/256 6083 2109 0 0 0 251 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+THRESHOLD 8192
+0 262144 cache 8 7/4096 128 0/256 0 0 0 0 0 0 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+RESULT A /dev/mapper/hybrid ops=2048 seconds=1.107530 p50_ms=4.8827 p95_ms=5.7393 p99_ms=5.8987 max_ms=6.4183 verified=yes
+0 262144 cache 8 7/4096 128 124/256 338 1710 0 0 0 123 0 1 writethrough 2 migration_threshold 8192 smq 0 rw - 
+RESULT A /dev/mapper/hybrid ops=2048 seconds=0.038815 p50_ms=0.0824 p95_ms=0.1162 p99_ms=0.2157 max_ms=5.7463 verified=yes
+0 262144 cache 8 7/4096 128 128/256 2370 1726 0 0 0 128 0 1 writethrough 2 migration_threshold 8192 smq 0 rw - 
+RESULT B /dev/mapper/hybrid ops=2048 seconds=0.163502 p50_ms=0.0823 p95_ms=4.9693 p99_ms=5.6848 max_ms=5.8302 verified=yes
+0 262144 cache 8 7/4096 128 256/256 4210 1934 0 0 0 256 0 1 writethrough 2 migration_threshold 8192 smq 0 rw - 
+RESULT B /dev/mapper/hybrid ops=2048 seconds=0.023465 p50_ms=0.0820 p95_ms=0.1081 p99_ms=0.1571 max_ms=0.3982 verified=yes
+0 262144 cache 8 7/4096 128 256/256 6258 1934 0 0 0 256 0 1 writethrough 2 migration_threshold 8192 smq 0 rw - 
+AGING
+0 262144 cache 8 7/4096 128 0/256 0 0 0 0 0 0 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+RESULT A /dev/mapper/hybrid ops=2048 seconds=1.111554 p50_ms=4.9101 p95_ms=5.7611 p99_ms=5.8738 max_ms=6.0129 verified=yes
+0 262144 cache 8 7/4096 128 123/256 338 1710 0 0 0 122 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+RESULT A /dev/mapper/hybrid ops=2048 seconds=0.043018 p50_ms=0.0758 p95_ms=0.1222 p99_ms=4.0293 max_ms=5.5463 verified=yes
+0 262144 cache 8 7/4096 128 128/256 2365 1731 0 0 0 128 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+RESULT B /dev/mapper/hybrid ops=2048 seconds=0.159812 p50_ms=0.0779 p95_ms=4.9795 p99_ms=5.5296 max_ms=6.0222 verified=yes
+0 262144 cache 8 7/4096 128 256/256 4207 1937 0 0 0 256 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+RESULT B /dev/mapper/hybrid ops=2048 seconds=0.024516 p50_ms=0.0812 p95_ms=0.1256 p99_ms=0.1868 max_ms=0.3808 verified=yes
+0 262144 cache 8 7/4096 128 256/256 6255 1937 0 0 0 256 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+AGING_ROUND 1
+RESULT C /dev/mapper/hybrid ops=2048 seconds=1.343317 p50_ms=5.1031 p95_ms=5.8684 p99_ms=6.0213 max_ms=6.1912 verified=yes
+0 262144 cache 8 7/4096 128 256/256 6255 3985 0 0 0 256 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+AGING_ROUND 2
+RESULT C /dev/mapper/hybrid ops=2048 seconds=1.344247 p50_ms=5.0925 p95_ms=5.8529 p99_ms=6.1440 max_ms=14.7469 verified=yes
+0 262144 cache 8 7/4096 128 256/256 6255 6033 0 0 0 256 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+AGING_ROUND 3
+RESULT C /dev/mapper/hybrid ops=2048 seconds=1.315629 p50_ms=4.9556 p95_ms=5.7260 p99_ms=5.9151 max_ms=14.2088 verified=yes
+0 262144 cache 8 7/4096 128 256/256 6255 8081 0 0 0 256 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+AGING_ROUND 4
+RESULT C /dev/mapper/hybrid ops=2048 seconds=1.360852 p50_ms=5.1597 p95_ms=5.9495 p99_ms=6.2058 max_ms=15.1946 verified=yes
+0 262144 cache 8 7/4096 128 256/256 6255 10129 0 0 0 256 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+AGING_ROUND 5
+RESULT C /dev/mapper/hybrid ops=2048 seconds=1.331043 p50_ms=4.9646 p95_ms=5.7975 p99_ms=5.9642 max_ms=14.4659 verified=yes
+0 262144 cache 8 7/4096 128 256/256 6255 12177 0 0 0 256 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+AGING_ROUND 6
+RESULT C /dev/mapper/hybrid ops=2048 seconds=1.355679 p50_ms=5.0741 p95_ms=5.9071 p99_ms=6.1662 max_ms=14.5973 verified=yes
+0 262144 cache 8 7/4096 128 256/256 6255 14225 0 0 0 256 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+AGING_ROUND 7
+RESULT C /dev/mapper/hybrid ops=2048 seconds=1.323780 p50_ms=5.0118 p95_ms=5.7973 p99_ms=5.9863 max_ms=6.6097 verified=yes
+0 262144 cache 8 7/4096 128 256/256 6255 16273 0 0 0 256 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+AGING_ROUND 8
+RESULT C /dev/mapper/hybrid ops=2048 seconds=1.327957 p50_ms=5.0546 p95_ms=5.8578 p99_ms=6.0312 max_ms=6.4703 verified=yes
+0 262144 cache 8 7/4096 128 256/256 6255 18321 0 0 0 256 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+AGING_ROUND 9
+RESULT C /dev/mapper/hybrid ops=2048 seconds=1.360690 p50_ms=5.1576 p95_ms=5.9843 p99_ms=6.2212 max_ms=14.2735 verified=yes
+0 262144 cache 8 7/4096 128 256/256 6255 20369 0 0 0 256 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+AGING_ROUND 10
+RESULT C /dev/mapper/hybrid ops=2048 seconds=1.311017 p50_ms=4.9639 p95_ms=5.7808 p99_ms=5.8883 max_ms=6.2907 verified=yes
+0 262144 cache 8 7/4096 128 256/256 6255 22417 0 0 0 256 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+AGING_ROUND 11
+RESULT C /dev/mapper/hybrid ops=2048 seconds=0.249593 p50_ms=0.0905 p95_ms=5.3615 p99_ms=6.2369 max_ms=20.1778 verified=yes
+0 262144 cache 8 7/4096 128 256/256 7998 22722 0 0 128 384 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+AGING_ROUND 12
+RESULT C /dev/mapper/hybrid ops=2048 seconds=0.033212 p50_ms=0.0806 p95_ms=0.1214 p99_ms=0.2725 max_ms=9.3449 verified=yes
+0 262144 cache 8 7/4096 128 256/256 10046 22722 0 0 128 384 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+AGING_ROUND 13
+RESULT C /dev/mapper/hybrid ops=2048 seconds=0.026944 p50_ms=0.0871 p95_ms=0.1268 p99_ms=0.2650 max_ms=0.8238 verified=yes
+0 262144 cache 8 7/4096 128 256/256 12094 22722 0 0 128 384 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+AGING_ROUND 14
+RESULT C /dev/mapper/hybrid ops=2048 seconds=0.032058 p50_ms=0.0793 p95_ms=0.1073 p99_ms=0.1769 max_ms=9.2219 verified=yes
+0 262144 cache 8 7/4096 128 256/256 14142 22722 0 0 128 384 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+AGING_ROUND 15
+RESULT C /dev/mapper/hybrid ops=2048 seconds=0.032936 p50_ms=0.0804 p95_ms=0.1216 p99_ms=0.2084 max_ms=9.1250 verified=yes
+0 262144 cache 8 7/4096 128 256/256 16190 22722 0 0 128 384 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+AGING_ROUND 16
+RESULT C /dev/mapper/hybrid ops=2048 seconds=0.025028 p50_ms=0.0830 p95_ms=0.1178 p99_ms=0.2182 max_ms=0.7714 verified=yes
+0 262144 cache 8 7/4096 128 256/256 18238 22722 0 0 128 384 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+AGING_ROUND 17
+RESULT C /dev/mapper/hybrid ops=2048 seconds=0.038462 p50_ms=0.0872 p95_ms=0.1861 p99_ms=0.3858 max_ms=9.5289 verified=yes
+0 262144 cache 8 7/4096 128 256/256 20286 22722 0 0 128 384 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+AGING_ROUND 18
+RESULT C /dev/mapper/hybrid ops=2048 seconds=0.023825 p50_ms=0.0789 p95_ms=0.1150 p99_ms=0.2006 max_ms=0.5318 verified=yes
+0 262144 cache 8 7/4096 128 256/256 22334 22722 0 0 128 384 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+AGING_ROUND 19
+RESULT C /dev/mapper/hybrid ops=2048 seconds=0.032559 p50_ms=0.0799 p95_ms=0.1200 p99_ms=0.2585 max_ms=9.1823 verified=yes
+0 262144 cache 8 7/4096 128 256/256 24382 22722 0 0 128 384 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+AGING_ROUND 20
+RESULT C /dev/mapper/hybrid ops=2048 seconds=0.035641 p50_ms=0.0872 p95_ms=0.1445 p99_ms=0.3352 max_ms=9.2058 verified=yes
+0 262144 cache 8 7/4096 128 256/256 26430 22722 0 0 128 384 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+AGING_ROUND 21
+RESULT C /dev/mapper/hybrid ops=2048 seconds=0.029799 p50_ms=0.0875 p95_ms=0.1834 p99_ms=0.4161 max_ms=0.7234 verified=yes
+0 262144 cache 8 7/4096 128 256/256 28478 22722 0 0 128 384 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+AGING_ROUND 22
+RESULT C /dev/mapper/hybrid ops=2048 seconds=0.034428 p50_ms=0.0853 p95_ms=0.1250 p99_ms=0.2431 max_ms=9.3212 verified=yes
+0 262144 cache 8 7/4096 128 256/256 30526 22722 0 0 128 384 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+AGING_ROUND 23
+RESULT C /dev/mapper/hybrid ops=2048 seconds=0.040283 p50_ms=0.0977 p95_ms=0.1792 p99_ms=0.3571 max_ms=9.5525 verified=yes
+0 262144 cache 8 7/4096 128 256/256 32574 22722 0 0 128 384 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+AGING_ROUND 24
+RESULT C /dev/mapper/hybrid ops=2048 seconds=0.032290 p50_ms=0.0782 p95_ms=0.1126 p99_ms=0.2860 max_ms=9.4287 verified=yes
+0 262144 cache 8 7/4096 128 256/256 34622 22722 0 0 128 384 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+AGING_ROUND 25
+RESULT C /dev/mapper/hybrid ops=2048 seconds=0.033610 p50_ms=0.0815 p95_ms=0.1195 p99_ms=0.3230 max_ms=9.4239 verified=yes
+0 262144 cache 8 7/4096 128 256/256 36670 22722 0 0 128 384 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+AGING_ROUND 26
+RESULT C /dev/mapper/hybrid ops=2048 seconds=0.032658 p50_ms=0.0800 p95_ms=0.1168 p99_ms=0.2623 max_ms=9.1607 verified=yes
+0 262144 cache 8 7/4096 128 256/256 38718 22722 0 0 128 384 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+RESULT A /dev/mapper/hybrid ops=2048 seconds=0.575903 p50_ms=0.1425 p95_ms=5.6329 p99_ms=6.4771 max_ms=17.1508 verified=yes
+0 262144 cache 8 7/4096 128 256/256 39968 23520 0 0 256 512 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+LAB_SUCCESS
+[  152.482075] reboot: Power down

@@ -1,0 +1,25 @@
+[    0.061756] virt/tdx: TDX not supported by the host platform
+NAME       BACK-FILE            DIO
+/dev/loop1 /fast/cache/data.img   1
+/dev/loop2 /fast/cache/meta.img   1
+/dev/loop0 /bulk/origin.img       1
+24+0 records in
+24+0 records out
+25165824 bytes (24.0MB) copied, 0.074351 seconds, 322.8MB/s
+FIRST_HASH
+93ac35e2f73f2474760f7a0353a16de4e87b9562ca9c0bac9cc0ba1ed0902714  /game/assets
+1+0 records in
+1+0 records out
+1048576 bytes (1.0MB) copied, 0.004016 seconds, 249.0MB/s
+EXPECTED 283e25d634e69147c90f9ff89e956b3022f9b9a17c090460898f0545e7b16dbf  /game/assets
+0 262144 cache 8 7/4096 128 7/256 179 100 106 529 0 7 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+e2fsck 1.47.4 (6-Mar-2025)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+/dev/loop0: 13/32768 files (0.0% non-contiguous), 38587/131072 blocks
+RECOVERED 283e25d634e69147c90f9ff89e956b3022f9b9a17c090460898f0545e7b16dbf  /game/assets
+LAB_SUCCESS
+[    1.812638] reboot: Power down

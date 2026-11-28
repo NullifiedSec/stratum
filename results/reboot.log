@@ -1,0 +1,6 @@
+[    0.047214] virt/tdx: TDX not supported by the host platform
+0 262144 cache 8 10/4096 128 256/256 11225 11431 0 0 0 0 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+RESULT A /dev/mapper/hybrid ops=2048 seconds=0.031663 p50_ms=0.0980 p95_ms=0.1785 p99_ms=0.5315 max_ms=0.8459 verified=yes
+0 262144 cache 8 10/4096 128 256/256 13273 11431 0 0 0 0 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+LAB_SUCCESS
+[    0.801702] reboot: Power down

@@ -1,0 +1,149 @@
+[    0.044232] virt/tdx: TDX not supported by the host platform
+RESULT seed /dev/vda seconds=0.335118 verified=yes
+CONFIG baseline
+RESULT A /dev/mapper/slow ops=2048 seconds=1.323025 p50_ms=4.9867 p95_ms=5.7811 p99_ms=5.9237 max_ms=6.1932 verified=yes
+RESULT scan /dev/mapper/slow ops=1024 seconds=0.735800 p50_ms=5.4266 p95_ms=6.1694 p99_ms=6.5380 max_ms=6.9219 verified=yes
+CONFIG 32
+0 262144 cache 8 8/4096 64 0/512 0 0 0 0 0 0 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE A
+RESULT A /dev/mapper/hybrid ops=2048 seconds=1.172249 p50_ms=4.9910 p95_ms=5.8181 p99_ms=6.0678 max_ms=6.5906 verified=yes
+0 262144 cache 8 8/4096 64 221/512 269 1779 0 0 0 221 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE A
+RESULT A /dev/mapper/hybrid ops=2048 seconds=0.072475 p50_ms=0.0933 p95_ms=0.2415 p99_ms=5.1386 max_ms=5.7659 verified=yes
+0 262144 cache 8 8/4096 64 255/512 2255 1841 0 0 0 255 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE B
+RESULT B /dev/mapper/hybrid ops=2048 seconds=0.262153 p50_ms=0.0859 p95_ms=5.1610 p99_ms=5.5866 max_ms=5.8490 verified=yes
+0 262144 cache 8 8/4096 64 501/512 3951 2193 0 0 0 501 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE B
+RESULT B /dev/mapper/hybrid ops=2048 seconds=0.077529 p50_ms=0.0880 p95_ms=0.2375 p99_ms=4.9892 max_ms=5.7975 verified=yes
+0 262144 cache 8 8/4096 64 501/512 5945 2247 0 0 0 501 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE C
+RESULT C /dev/mapper/hybrid ops=2048 seconds=1.291140 p50_ms=4.9818 p95_ms=5.7721 p99_ms=5.9500 max_ms=6.2729 verified=yes
+0 262144 cache 8 8/4096 64 512/512 6012 4228 0 0 0 512 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE C
+RESULT C /dev/mapper/hybrid ops=2048 seconds=1.285216 p50_ms=5.0119 p95_ms=5.8026 p99_ms=5.9668 max_ms=6.1857 verified=yes
+0 262144 cache 8 8/4096 64 512/512 6115 6173 0 0 0 512 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE D
+RESULT D /dev/mapper/hybrid ops=2048 seconds=1.340218 p50_ms=5.0696 p95_ms=5.8835 p99_ms=6.1141 max_ms=6.4036 verified=yes
+0 262144 cache 8 8/4096 64 512/512 6115 8221 0 0 0 512 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE D
+RESULT D /dev/mapper/hybrid ops=2048 seconds=1.340888 p50_ms=5.0867 p95_ms=5.8743 p99_ms=6.0662 max_ms=6.1667 verified=yes
+0 262144 cache 8 8/4096 64 512/512 6115 10269 0 0 0 512 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE scan
+RESULT scan /dev/mapper/hybrid ops=1024 seconds=0.677587 p50_ms=5.3961 p95_ms=6.1398 p99_ms=6.5032 max_ms=7.2804 verified=yes
+0 262144 cache 8 8/4096 64 512/512 6627 13853 0 0 0 512 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE A
+RESULT A /dev/mapper/hybrid ops=2048 seconds=0.031974 p50_ms=0.0966 p95_ms=0.1984 p99_ms=0.3177 max_ms=0.7250 verified=yes
+0 262144 cache 8 8/4096 64 512/512 8675 13853 0 0 0 512 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE A
+RESULT A /dev/mapper/hybrid ops=2048 seconds=0.021656 p50_ms=0.0758 p95_ms=0.1033 p99_ms=0.1335 max_ms=0.2015 verified=yes
+0 262144 cache 8 8/4096 64 512/512 10723 13853 0 0 0 512 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+CONFIG 64
+0 262144 cache 8 7/4096 128 0/256 0 0 0 0 0 0 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE A
+RESULT A /dev/mapper/hybrid ops=2048 seconds=1.108641 p50_ms=4.9681 p95_ms=5.8256 p99_ms=6.0061 max_ms=6.2430 verified=yes
+0 262144 cache 8 7/4096 128 124/256 363 1685 0 0 0 124 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE A
+RESULT A /dev/mapper/hybrid ops=2048 seconds=0.041269 p50_ms=0.0888 p95_ms=0.1725 p99_ms=0.3562 max_ms=5.5658 verified=yes
+0 262144 cache 8 7/4096 128 128/256 2398 1698 0 0 0 128 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE B
+RESULT B /dev/mapper/hybrid ops=2048 seconds=0.165367 p50_ms=0.0796 p95_ms=5.0416 p99_ms=5.5591 max_ms=6.2655 verified=yes
+0 262144 cache 8 7/4096 128 256/256 4231 1913 0 0 0 256 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE B
+RESULT B /dev/mapper/hybrid ops=2048 seconds=0.023865 p50_ms=0.0774 p95_ms=0.1115 p99_ms=0.2217 max_ms=0.8994 verified=yes
+0 262144 cache 8 7/4096 128 256/256 6279 1913 0 0 0 256 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE C
+RESULT C /dev/mapper/hybrid ops=2048 seconds=1.312027 p50_ms=4.9470 p95_ms=5.7675 p99_ms=5.8853 max_ms=6.0603 verified=yes
+0 262144 cache 8 7/4096 128 256/256 6279 3961 0 0 0 256 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE C
+RESULT C /dev/mapper/hybrid ops=2048 seconds=1.315905 p50_ms=4.9731 p95_ms=5.7812 p99_ms=5.9164 max_ms=6.4240 verified=yes
+0 262144 cache 8 7/4096 128 256/256 6279 6009 0 0 0 256 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE D
+RESULT D /dev/mapper/hybrid ops=2048 seconds=1.313898 p50_ms=4.9728 p95_ms=5.7697 p99_ms=5.8960 max_ms=6.1038 verified=yes
+0 262144 cache 8 7/4096 128 256/256 6279 8057 0 0 0 256 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE D
+RESULT D /dev/mapper/hybrid ops=2048 seconds=1.344276 p50_ms=5.0788 p95_ms=5.8761 p99_ms=6.0952 max_ms=6.4900 verified=yes
+0 262144 cache 8 7/4096 128 256/256 6279 10105 0 0 0 256 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE scan
+RESULT scan /dev/mapper/hybrid ops=1024 seconds=0.672516 p50_ms=5.4707 p95_ms=6.1596 p99_ms=6.5241 max_ms=7.2150 verified=yes
+0 262144 cache 8 7/4096 128 256/256 6535 11897 0 0 0 256 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE A
+RESULT A /dev/mapper/hybrid ops=2048 seconds=0.034387 p50_ms=0.1068 p95_ms=0.2031 p99_ms=0.3441 max_ms=0.7035 verified=yes
+0 262144 cache 8 7/4096 128 256/256 8583 11897 0 0 0 256 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE A
+RESULT A /dev/mapper/hybrid ops=2048 seconds=0.021414 p50_ms=0.0744 p95_ms=0.0992 p99_ms=0.1246 max_ms=0.2354 verified=yes
+0 262144 cache 8 7/4096 128 256/256 10631 11897 0 0 0 256 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+CONFIG 256
+0 262144 cache 8 7/4096 512 0/64 0 0 0 0 0 0 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE A
+RESULT A /dev/mapper/hybrid ops=2048 seconds=1.040547 p50_ms=4.9107 p95_ms=5.7890 p99_ms=5.9904 max_ms=6.1764 verified=yes
+0 262144 cache 8 7/4096 512 32/64 453 1595 0 0 0 32 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE A
+RESULT A /dev/mapper/hybrid ops=2048 seconds=0.022579 p50_ms=0.0775 p95_ms=0.1074 p99_ms=0.1695 max_ms=0.3640 verified=yes
+0 262144 cache 8 7/4096 512 32/64 2501 1595 0 0 0 32 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE B
+RESULT B /dev/mapper/hybrid ops=2048 seconds=0.084939 p50_ms=0.1027 p95_ms=0.2759 p99_ms=5.4164 max_ms=5.7856 verified=yes
+0 262144 cache 8 7/4096 512 64/64 4468 1676 0 0 0 64 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE B
+RESULT B /dev/mapper/hybrid ops=2048 seconds=0.025587 p50_ms=0.0867 p95_ms=0.1274 p99_ms=0.1607 max_ms=0.2642 verified=yes
+0 262144 cache 8 7/4096 512 64/64 6516 1676 0 0 0 64 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE C
+RESULT C /dev/mapper/hybrid ops=2048 seconds=1.346022 p50_ms=5.1135 p95_ms=5.8609 p99_ms=6.0857 max_ms=6.3368 verified=yes
+0 262144 cache 8 7/4096 512 64/64 6516 3724 0 0 0 64 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE C
+RESULT C /dev/mapper/hybrid ops=2048 seconds=1.348402 p50_ms=5.1234 p95_ms=5.8719 p99_ms=6.0918 max_ms=6.3504 verified=yes
+0 262144 cache 8 7/4096 512 64/64 6516 5772 0 0 0 64 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE D
+RESULT D /dev/mapper/hybrid ops=2048 seconds=1.348430 p50_ms=5.0954 p95_ms=5.8510 p99_ms=6.1080 max_ms=6.4174 verified=yes
+0 262144 cache 8 7/4096 512 64/64 6516 7820 0 0 0 64 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE D
+RESULT D /dev/mapper/hybrid ops=2048 seconds=1.323337 p50_ms=5.0459 p95_ms=5.7998 p99_ms=6.0105 max_ms=6.3713 verified=yes
+0 262144 cache 8 7/4096 512 64/64 6516 9868 0 0 0 64 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE scan
+RESULT scan /dev/mapper/hybrid ops=1024 seconds=0.670095 p50_ms=5.4885 p95_ms=6.2820 p99_ms=6.5353 max_ms=7.2377 verified=yes
+0 262144 cache 8 7/4096 512 64/64 6644 10764 0 0 0 64 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE A
+RESULT A /dev/mapper/hybrid ops=2048 seconds=0.032818 p50_ms=0.1060 p95_ms=0.1881 p99_ms=0.2939 max_ms=0.8098 verified=yes
+0 262144 cache 8 7/4096 512 64/64 8692 10764 0 0 0 64 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE A
+RESULT A /dev/mapper/hybrid ops=2048 seconds=0.021604 p50_ms=0.0745 p95_ms=0.1011 p99_ms=0.1615 max_ms=0.3897 verified=yes
+0 262144 cache 8 7/4096 512 64/64 10740 10764 0 0 0 64 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+CONFIG prefetch
+0 262144 cache 8 7/4096 128 0/256 0 0 0 0 0 0 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+RESULT prefetch /dev/mapper/hybrid seconds=0.378614 verified=yes
+0 262144 cache 8 7/4096 128 0/256 0 128 0 0 0 0 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE A
+RESULT A /dev/mapper/hybrid ops=2048 seconds=0.735135 p50_ms=4.6515 p95_ms=5.7078 p99_ms=5.9042 max_ms=6.1522 verified=yes
+0 262144 cache 8 7/4096 128 128/256 930 1246 0 0 0 128 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE A
+RESULT A /dev/mapper/hybrid ops=2048 seconds=0.024684 p50_ms=0.0852 p95_ms=0.1107 p99_ms=0.1808 max_ms=0.4065 verified=yes
+0 262144 cache 8 7/4096 128 128/256 2978 1246 0 0 0 128 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE B
+RESULT B /dev/mapper/hybrid ops=2048 seconds=0.154259 p50_ms=0.0772 p95_ms=4.9678 p99_ms=5.7388 max_ms=5.9869 verified=yes
+0 262144 cache 8 7/4096 128 256/256 4825 1447 0 0 0 256 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE B
+RESULT B /dev/mapper/hybrid ops=2048 seconds=0.022186 p50_ms=0.0770 p95_ms=0.1086 p99_ms=0.1533 max_ms=0.2502 verified=yes
+0 262144 cache 8 7/4096 128 256/256 6873 1447 0 0 0 256 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE C
+RESULT C /dev/mapper/hybrid ops=2048 seconds=1.306329 p50_ms=4.9362 p95_ms=5.7761 p99_ms=5.9143 max_ms=6.0817 verified=yes
+0 262144 cache 8 7/4096 128 256/256 6873 3495 0 0 0 256 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE C
+RESULT C /dev/mapper/hybrid ops=2048 seconds=1.310359 p50_ms=4.9350 p95_ms=5.7395 p99_ms=5.9093 max_ms=6.1856 verified=yes
+0 262144 cache 8 7/4096 128 256/256 6873 5543 0 0 0 256 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE D
+RESULT D /dev/mapper/hybrid ops=2048 seconds=1.320127 p50_ms=4.9830 p95_ms=5.7573 p99_ms=5.9189 max_ms=6.2155 verified=yes
+0 262144 cache 8 7/4096 128 256/256 6873 7591 0 0 0 256 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE D
+RESULT D /dev/mapper/hybrid ops=2048 seconds=1.328433 p50_ms=5.0189 p95_ms=5.8087 p99_ms=6.0472 max_ms=6.4264 verified=yes
+0 262144 cache 8 7/4096 128 256/256 6873 9639 0 0 0 256 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE scan
+RESULT scan /dev/mapper/hybrid ops=1024 seconds=0.687386 p50_ms=5.5040 p95_ms=6.2404 p99_ms=6.5033 max_ms=7.0053 verified=yes
+0 262144 cache 8 7/4096 128 256/256 7129 11431 0 0 0 256 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE A
+RESULT A /dev/mapper/hybrid ops=2048 seconds=0.022464 p50_ms=0.0763 p95_ms=0.1045 p99_ms=0.1799 max_ms=0.3274 verified=yes
+0 262144 cache 8 7/4096 128 256/256 9177 11431 0 0 0 256 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+PHASE A
+RESULT A /dev/mapper/hybrid ops=2048 seconds=0.021939 p50_ms=0.0773 p95_ms=0.0994 p99_ms=0.1159 max_ms=0.3990 verified=yes
+0 262144 cache 8 7/4096 128 256/256 11225 11431 0 0 0 256 0 1 writethrough 2 migration_threshold 2048 smq 0 rw - 
+LAB_SUCCESS
+[   33.631668] reboot: Power down
